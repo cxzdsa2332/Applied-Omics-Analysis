@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-11-17">
+<meta name="dcterms.date" content="2026-12-08">
 
 <title>38&nbsp; 细胞通讯分析与基因调控网络推断 – Introduction to Applied High-throughput Biological Data Analysis</title>
 <style>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-4f67ab1e4efc86feb5e21e0983fc9301.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fd437c11ef914449285a5c26e0daa494.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -682,15 +682,46 @@ window.Quarto = {
   <li><a href="#细胞通讯分析" id="toc-细胞通讯分析" class="nav-link" data-scroll-target="#细胞通讯分析"><span class="header-section-number">40</span> 细胞通讯分析</a>
   <ul class="collapse">
   <li><a href="#从表达到通讯推断逻辑" id="toc-从表达到通讯推断逻辑" class="nav-link" data-scroll-target="#从表达到通讯推断逻辑"><span class="header-section-number">40.1</span> 从表达到通讯：推断逻辑</a></li>
-  <li><a href="#cellchat-的通讯概率模型" id="toc-cellchat-的通讯概率模型" class="nav-link" data-scroll-target="#cellchat-的通讯概率模型"><span class="header-section-number">40.2</span> CellChat 的通讯概率模型</a></li>
-  <li><a href="#cellchat-实操" id="toc-cellchat-实操" class="nav-link" data-scroll-target="#cellchat-实操"><span class="header-section-number">40.3</span> CellChat 实操</a></li>
-  <li><a href="#通讯网络的解读中心性与通讯模式" id="toc-通讯网络的解读中心性与通讯模式" class="nav-link" data-scroll-target="#通讯网络的解读中心性与通讯模式"><span class="header-section-number">40.4</span> 通讯网络的解读：中心性与通讯模式</a></li>
+  <li><a href="#一个已知真相的通讯系统" id="toc-一个已知真相的通讯系统" class="nav-link" data-scroll-target="#一个已知真相的通讯系统"><span class="header-section-number">40.2</span> 一个已知真相的通讯系统</a></li>
+  <li><a href="#逐步实现-cellchat-的通讯概率" id="toc-逐步实现-cellchat-的通讯概率" class="nav-link" data-scroll-target="#逐步实现-cellchat-的通讯概率"><span class="header-section-number">40.3</span> 逐步实现 CellChat 的通讯概率</a>
+  <ul class="collapse">
+  <li><a href="#第一步用三均值概括每个群体" id="toc-第一步用三均值概括每个群体" class="nav-link" data-scroll-target="#第一步用三均值概括每个群体"><span class="header-section-number">40.3.1</span> 第一步：用三均值概括每个群体</a></li>
+  <li><a href="#第二步用几何均值处理受体复合体" id="toc-第二步用几何均值处理受体复合体" class="nav-link" data-scroll-target="#第二步用几何均值处理受体复合体"><span class="header-section-number">40.3.2</span> 第二步：用几何均值处理受体复合体</a></li>
+  <li><a href="#第三步质量作用定律与-hill-函数" id="toc-第三步质量作用定律与-hill-函数" class="nav-link" data-scroll-target="#第三步质量作用定律与-hill-函数"><span class="header-section-number">40.3.3</span> 第三步：质量作用定律与 Hill 函数</a></li>
+  <li><a href="#第四步打乱细胞标签得到零分布" id="toc-第四步打乱细胞标签得到零分布" class="nav-link" data-scroll-target="#第四步打乱细胞标签得到零分布"><span class="header-section-number">40.3.4</span> 第四步：打乱细胞标签，得到零分布</a></li>
+  <li><a href="#与软件包核对" id="toc-与软件包核对" class="nav-link" data-scroll-target="#与软件包核对"><span class="header-section-number">40.3.5</span> 与软件包核对</a></li>
+  <li><a href="#置换检验究竟检验什么" id="toc-置换检验究竟检验什么" class="nav-link" data-scroll-target="#置换检验究竟检验什么"><span class="header-section-number">40.3.6</span> 置换检验究竟检验什么</a></li>
+  </ul></li>
+  <li><a href="#cellphonedb另一种打分方式" id="toc-cellphonedb另一种打分方式" class="nav-link" data-scroll-target="#cellphonedb另一种打分方式"><span class="header-section-number">40.4</span> CellPhoneDB：另一种打分方式</a></li>
+  <li><a href="#cellchat-实操pbmc-3k" id="toc-cellchat-实操pbmc-3k" class="nav-link" data-scroll-target="#cellchat-实操pbmc-3k"><span class="header-section-number">40.5</span> CellChat 实操：PBMC 3k</a>
+  <ul class="collapse">
+  <li><a href="#推断通讯网络" id="toc-推断通讯网络" class="nav-link" data-scroll-target="#推断通讯网络"><span class="header-section-number">40.5.1</span> 推断通讯网络</a></li>
+  <li><a href="#一个陷阱mhc-ii-信号为什么没有指向-cd4-t-细胞" id="toc-一个陷阱mhc-ii-信号为什么没有指向-cd4-t-细胞" class="nav-link" data-scroll-target="#一个陷阱mhc-ii-信号为什么没有指向-cd4-t-细胞"><span class="header-section-number">40.5.2</span> 一个陷阱：MHC-II 信号为什么没有指向 CD4+ T 细胞</a></li>
+  <li><a href="#用弦图展示一条通路" id="toc-用弦图展示一条通路" class="nav-link" data-scroll-target="#用弦图展示一条通路"><span class="header-section-number">40.5.3</span> 用弦图展示一条通路</a></li>
+  </ul></li>
+  <li><a href="#通讯网络的解读中心性与通讯模式" id="toc-通讯网络的解读中心性与通讯模式" class="nav-link" data-scroll-target="#通讯网络的解读中心性与通讯模式"><span class="header-section-number">40.6</span> 通讯网络的解读：中心性与通讯模式</a>
+  <ul class="collapse">
+  <li><a href="#中心性谁在发送谁在接收" id="toc-中心性谁在发送谁在接收" class="nav-link" data-scroll-target="#中心性谁在发送谁在接收"><span class="header-section-number">40.6.1</span> 中心性：谁在发送，谁在接收</a></li>
+  <li><a href="#通讯模式非负矩阵分解在做什么" id="toc-通讯模式非负矩阵分解在做什么" class="nav-link" data-scroll-target="#通讯模式非负矩阵分解在做什么"><span class="header-section-number">40.6.2</span> 通讯模式：非负矩阵分解在做什么</a></li>
+  </ul></li>
+  <li><a href="#从配体到下游响应nichenet-的思路" id="toc-从配体到下游响应nichenet-的思路" class="nav-link" data-scroll-target="#从配体到下游响应nichenet-的思路"><span class="header-section-number">40.7</span> 从配体到下游响应：NicheNet 的思路</a></li>
   </ul></li>
   <li><a href="#基因调控网络推断scenic" id="toc-基因调控网络推断scenic" class="nav-link" data-scroll-target="#基因调控网络推断scenic"><span class="header-section-number">41</span> 基因调控网络推断：SCENIC</a>
   <ul class="collapse">
-  <li><a href="#从共表达到调控scenic-的三步框架" id="toc-从共表达到调控scenic-的三步框架" class="nav-link" data-scroll-target="#从共表达到调控scenic-的三步框架"><span class="header-section-number">41.1</span> 从共表达到调控：SCENIC 的三步框架</a></li>
-  <li><a href="#regulon-与-aucell-的意义" id="toc-regulon-与-aucell-的意义" class="nav-link" data-scroll-target="#regulon-与-aucell-的意义"><span class="header-section-number">41.2</span> Regulon 与 AUCell 的意义</a></li>
-  <li><a href="#pyscenic-实操" id="toc-pyscenic-实操" class="nav-link" data-scroll-target="#pyscenic-实操"><span class="header-section-number">41.3</span> pySCENIC 实操</a></li>
+  <li><a href="#从共表达到调控三步框架" id="toc-从共表达到调控三步框架" class="nav-link" data-scroll-target="#从共表达到调控三步框架"><span class="header-section-number">41.1</span> 从共表达到调控：三步框架</a></li>
+  <li><a href="#一个已知真相的调控网络" id="toc-一个已知真相的调控网络" class="nav-link" data-scroll-target="#一个已知真相的调控网络"><span class="header-section-number">41.2</span> 一个已知真相的调控网络</a>
+  <ul class="collapse">
+  <li><a href="#第一步共表达模块含有一半以上的错误靶基因" id="toc-第一步共表达模块含有一半以上的错误靶基因" class="nav-link" data-scroll-target="#第一步共表达模块含有一半以上的错误靶基因"><span class="header-section-number">41.2.1</span> 第一步：共表达模块含有一半以上的错误靶基因</a></li>
+  <li><a href="#第二步用-motif-排名库剪枝" id="toc-第二步用-motif-排名库剪枝" class="nav-link" data-scroll-target="#第二步用-motif-排名库剪枝"><span class="header-section-number">41.2.2</span> 第二步：用 motif 排名库剪枝</a></li>
+  <li><a href="#第三步手算-aucell" id="toc-第三步手算-aucell" class="nav-link" data-scroll-target="#第三步手算-aucell"><span class="header-section-number">41.2.3</span> 第三步：手算 AUCell</a></li>
+  </ul></li>
+  <li><a href="#regulon-活性为什么比-tf-的-mrna-更可靠" id="toc-regulon-活性为什么比-tf-的-mrna-更可靠" class="nav-link" data-scroll-target="#regulon-活性为什么比-tf-的-mrna-更可靠"><span class="header-section-number">41.3</span> Regulon 活性为什么比 TF 的 mRNA 更可靠</a></li>
+  <li><a href="#真实数据一pbmc-3k-的共表达模块" id="toc-真实数据一pbmc-3k-的共表达模块" class="nav-link" data-scroll-target="#真实数据一pbmc-3k-的共表达模块"><span class="header-section-number">41.4</span> 真实数据一：PBMC 3k 的共表达模块</a>
+  <ul class="collapse">
+  <li><a href="#用-rss-量化细胞类型特异性" id="toc-用-rss-量化细胞类型特异性" class="nav-link" data-scroll-target="#用-rss-量化细胞类型特异性"><span class="header-section-number">41.4.1</span> 用 RSS 量化细胞类型特异性</a></li>
+  </ul></li>
+  <li><a href="#真实数据二一个-cellchat-看不见的信号" id="toc-真实数据二一个-cellchat-看不见的信号" class="nav-link" data-scroll-target="#真实数据二一个-cellchat-看不见的信号"><span class="header-section-number">41.5</span> 真实数据二：一个 CellChat 看不见的信号</a></li>
+  <li><a href="#pyscenic-实操" id="toc-pyscenic-实操" class="nav-link" data-scroll-target="#pyscenic-实操"><span class="header-section-number">41.6</span> pySCENIC 实操</a></li>
   </ul></li>
   <li><a href="#方法总结与衔接说明" id="toc-方法总结与衔接说明" class="nav-link" data-scroll-target="#方法总结与衔接说明"><span class="header-section-number">42</span> 方法总结与衔接说明</a></li>
   <li><a href="#课后自测-post-lesson-quiz" id="toc-课后自测-post-lesson-quiz" class="nav-link" data-scroll-target="#课后自测-post-lesson-quiz"><span class="header-section-number">43</span> 课后自测 (Post-Lesson Quiz)</a></li>
@@ -713,7 +744,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">November 17, 2026</p>
+      <p class="date">December 8, 2026</p>
     </div>
   </div>
   
@@ -727,8 +758,11 @@ window.Quarto = {
 
 <section id="专题概述" class="level1" data-number="39">
 <h1 data-number="39"><span class="header-section-number">39</span> 专题概述</h1>
-<p>差异表达与拟时序揭示了基因表达”变了什么”，但要理解”为什么变”，需要刻画两类关系：细胞之间如何通过分子信号相互协调，以及细胞内部哪些转录因子驱动了状态转变。本专题合并讲解这两个互补的关系推断问题。细胞通讯分析（Cell-Cell Communication）从配体-受体的表达模式推断<strong>细胞类型之间</strong>的信号传递；基因调控网络推断（Gene Regulatory Network, GRN）从共表达与转录因子结合 motif 的证据推断<strong>基因之间</strong>的调控关系。CellChat 与 SCENIC 分别是这两类分析的代表性工具，二者结合可以重建”外部信号输入 → 细胞内转录因子响应 → 下游靶基因表达”这一完整调控链条。</p>
-<p><strong>学习目标</strong>：理解细胞通讯推断的配体-受体逻辑与 CellChat 的质量作用模型；能运行 CellChat 并解读信号通路网络与中心性指标；理解 SCENIC 三步框架（共表达 → motif 富集 → 活性打分）与 Regulon 概念；能运行 pySCENIC 并识别细胞类型特异的关键转录因子。</p>
+<p>差异表达与拟时序揭示了基因表达”变了什么”，但要理解”为什么变”，需要刻画两类关系：细胞之间如何通过分子信号相互协调，以及细胞内部哪些转录因子驱动了状态转变。本专题合并讲解这两个互补的关系推断问题。细胞通讯分析（Cell-Cell Communication）从配体-受体的表达模式推断<strong>细胞类型之间</strong>的信号传递；基因调控网络推断（Gene Regulatory Network, GRN）从共表达与转录因子结合 motif 的证据推断<strong>基因之间</strong>的调控关系。CellChat 与 SCENIC 分别是这两类分析的代表性工具。对每个工具，本专题先用一份已知真相的模拟数据把核心算法逐步写出来，再到真实数据上运行，并检查结论在哪些条件下会出错。</p>
+<p><strong>学习目标</strong>：能手写 CellChat 的群体平均、复合体、质量作用与置换检验四个步骤，并与软件包输出核对；能说明置换检验检验的是”特异性”而不是”通讯是否发生”；理解 CellPhoneDB 与 NicheNet 的不同思路；能在 PBMC 3k 上运行 CellChat，并识别由受体 mRNA 检出率造成的误判；理解 SCENIC 三步框架，能手写 motif 富集与 AUCell 打分；能用 Regulon 活性检验细胞是否真正响应了外部信号。</p>
+<div class="note">
+<p><strong>数据与运行环境：</strong> 标注为”模拟”的数据只用于说明算法原理。真实数据沿用两份教材标准数据：PBMC 3k（第 6 章）与 Kang18（专题 7.1）。R 代码已在 R 4.5.2、CellChat 2.2.0、GENIE3 1.32.0、AUCell 1.32.0 下实际运行，文中数值均为实测结果。CellChat 通过 <code>devtools::install_github("jinworks/CellChat")</code> 安装。pySCENIC 一节依赖大型外部数据库，为示意代码。</p>
+</div>
 <hr>
 </section>
 <section id="细胞通讯分析" class="level1" data-number="40">
@@ -746,71 +780,511 @@ window.Quarto = {
 </figcaption>
 </figure>
 </div>
-<p>需要清醒认识这一假设的局限：mRNA 表达不等于蛋白质丰度，更不等于实际发生的物理结合；通讯推断给出的是”潜在可能”而非”已证实的相互作用”，所有计算预测都需要实验验证（如共培养、邻近标记、配体阻断）。</p>
+<p>从”两种 mRNA 同时存在”到”信号确实传递”，中间隔着翻译、分泌或膜定位、空间接近、结合以及胞内级联（<a href="spatial_adv_lesson3.html#fig-cell-signaling" class="quarto-xref">图&nbsp;<span>1</span></a>）。scRNA-seq 只观测到链条的第一环；若把下游靶基因的变化也纳入分析，则多了最后一环的证据。因此，通讯推断给出的是”潜在可能”而非”已证实的相互作用”，关键结论需要共培养、邻近标记或配体阻断等实验验证。空间距离的约束在专题 9.3 中讨论。</p>
 </section>
-<section id="cellchat-的通讯概率模型" class="level2" data-number="40.2">
-<h2 data-number="40.2" class="anchored" data-anchor-id="cellchat-的通讯概率模型"><span class="header-section-number">40.2</span> CellChat 的通讯概率模型</h2>
-<p>CellChat 是主流细胞通讯工具之一，其核心改进在于使用了人工整理的、包含<strong>多亚单位复合体</strong>的配体-受体数据库 CellChatDB，并用质量作用定律（mass action law）量化通讯强度（Jin et al., 2021）。对一对配体-受体，从细胞类型 <span class="math inline">\(i\)</span> 到细胞类型 <span class="math inline">\(j\)</span> 的通讯概率 <span class="math inline">\(P_{i,j}\)</span> 由配体在 <span class="math inline">\(i\)</span> 中的平均表达 <span class="math inline">\(L_i\)</span> 与受体在 <span class="math inline">\(j\)</span> 中的平均表达 <span class="math inline">\(R_j\)</span> 共同决定，并通过 Hill 函数引入非线性饱和效应。</p>
-<p>CellChat 的两项关键设计：其一，对由多个亚单位组成的受体复合体，取各亚单位表达的几何均值，从而要求所有必需亚单位都表达才认定受体有功能；其二，通过对细胞类型标签的置换检验（permutation test）评估通讯概率的统计显著性，控制假阳性。</p>
-</section>
-<section id="cellchat-实操" class="level2" data-number="40.3">
-<h2 data-number="40.3" class="anchored" data-anchor-id="cellchat-实操"><span class="header-section-number">40.3</span> CellChat 实操</h2>
-<p>下面在 PBMC 3k 注释数据上演示 CellChat 流程。</p>
-<div class="note">
-<p><strong>运行环境说明：</strong> 本节依赖 R 包 <code>CellChat</code>（GitHub 安装：<code>devtools::install_github("jinworks/CellChat")</code>）及其依赖 <code>NMF</code>、<code>ComplexHeatmap</code>。输入为第 6 章产出的、带 <code>celltype</code> 注释的标准化 Seurat 对象 <code>pbmc</code>。</p>
+<section id="一个已知真相的通讯系统" class="level2" data-number="40.2">
+<h2 data-number="40.2" class="anchored" data-anchor-id="一个已知真相的通讯系统"><span class="header-section-number">40.2</span> 一个已知真相的通讯系统</h2>
+<p>先构造一个答案已知的小系统：成纤维细胞（Fib，300 个）、巨噬细胞（Mac，200 个）、T 细胞（T，300 个）与内皮细胞（Endo，100 个）。五对配体-受体使用真实基因名，以便后面直接与 CellChat 的数据库对接，但表达量是人为设定的。每一对都针对方法的一个环节。</p>
+<div id="tbl-lr-truth" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-lr-truth-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表&nbsp;1: 模拟通讯系统的五对配体-受体
+</figcaption>
+<div aria-describedby="tbl-lr-truth-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>配体-受体对</th>
+<th>设定的表达</th>
+<th>考察的环节</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CXCL12–CXCR4</td>
+<td>80 % 的 Fib 表达配体，80 % 的 T 表达受体</td>
+<td>标准情形，应当检出</td>
+</tr>
+<tr class="even">
+<td>IL6–(IL6R + IL6ST)</td>
+<td>Mac 表达配体；T 有两个亚基，Endo 只有 IL6ST</td>
+<td>复合体受体</td>
+</tr>
+<tr class="odd">
+<td>TNF–TNFRSF1A</td>
+<td>仅 20 % 的 T 高表达配体，Endo 表达受体</td>
+<td>少数细胞发出的信号</td>
+</tr>
+<tr class="even">
+<td>MDK–NCL</td>
+<td>所有细胞都高表达两者</td>
+<td>普遍存在的信号</td>
+</tr>
+<tr class="odd">
+<td>VEGFA–KDR</td>
+<td>Mac 极高表达配体，仅 15 % 的 Endo 低表达受体</td>
+<td>单侧高表达</td>
+</tr>
+</tbody>
+</table>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(CellChat)</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(Seurat)</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Build a CellChat object from normalized data + cell-type labels</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>data_input <span class="ot">&lt;-</span> <span class="fu">GetAssayData</span>(pbmc, <span class="at">assay =</span> <span class="st">"RNA"</span>, <span class="at">slot =</span> <span class="st">"data"</span>)  <span class="co"># log-normalized</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>meta <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">labels =</span> <span class="fu">Idents</span>(pbmc), <span class="at">row.names =</span> <span class="fu">colnames</span>(pbmc))</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>cellchat <span class="ot">&lt;-</span> <span class="fu">createCellChat</span>(<span class="at">object =</span> data_input, <span class="at">meta =</span> meta, <span class="at">group.by =</span> <span class="st">"labels"</span>)</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Use the human ligand-receptor database (secreted signaling subset shown here)</span></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>cellchat<span class="sc">@</span>DB <span class="ot">&lt;-</span> <span class="fu">subsetDB</span>(CellChatDB.human, <span class="at">search =</span> <span class="st">"Secreted Signaling"</span>)</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Preprocess: identify over-expressed ligands/receptors and project onto PPI</span></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>cellchat <span class="ot">&lt;-</span> <span class="fu">subsetData</span>(cellchat)</span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>cellchat <span class="ot">&lt;-</span> <span class="fu">identifyOverExpressedGenes</span>(cellchat)</span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>cellchat <span class="ot">&lt;-</span> <span class="fu">identifyOverExpressedInteractions</span>(cellchat)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Core inference: communication probability per L-R pair, then aggregate to pathways</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>cellchat <span class="ot">&lt;-</span> <span class="fu">computeCommunProb</span>(cellchat)            <span class="co"># mass-action + permutation test</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>cellchat <span class="ot">&lt;-</span> <span class="fu">filterCommunication</span>(cellchat, <span class="at">min.cells =</span> <span class="dv">10</span>)</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>cellchat <span class="ot">&lt;-</span> <span class="fu">computeCommunProbPathway</span>(cellchat)     <span class="co"># aggregate L-R pairs to pathways</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>cellchat <span class="ot">&lt;-</span> <span class="fu">aggregateNet</span>(cellchat)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-cellchat-chord</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "CellChat 推断的 MHC-II 信号通路细胞间通讯弦图（PBMC 3k）。弦的颜色对应信号发送细胞类型，弦的宽度与通讯概率成正比；箭头方向表示信号从配体高表达的发送者指向受体高表达的接收者。抗原呈递细胞（如 B 细胞、单核细胞）作为主要发送者，向 CD4+ T 细胞传递 MHC-II 信号。"</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(CellChat)</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Visualize an aggregated signaling pathway (e.g., MHC-II) as a chord diagram</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="fu">netVisual_aggregate</span>(cellchat, <span class="at">signaling =</span> <span class="st">"MHC-II"</span>, <span class="at">layout =</span> <span class="st">"chord"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</figure>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>groups <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"Fib"</span>, <span class="st">"Mac"</span>, <span class="st">"T"</span>, <span class="st">"Endo"</span>), <span class="at">times =</span> <span class="fu">c</span>(<span class="dv">300</span>, <span class="dv">200</span>, <span class="dv">300</span>, <span class="dv">100</span>))</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>n_cell <span class="ot">&lt;-</span> <span class="fu">length</span>(groups)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>on <span class="ot">&lt;-</span> <span class="cf">function</span>(type, <span class="at">frac =</span> <span class="dv">1</span>) groups <span class="sc">%in%</span> type <span class="sc">&amp;</span> <span class="fu">runif</span>(n_cell) <span class="sc">&lt;</span> frac</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>bg <span class="ot">&lt;-</span> <span class="fl">0.03</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>mu <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">CXCL12   =</span> <span class="fu">ifelse</span>(<span class="fu">on</span>(<span class="st">"Fib"</span>, <span class="fl">0.8</span>), <span class="dv">4</span>, bg),</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">CXCR4    =</span> <span class="fu">ifelse</span>(<span class="fu">on</span>(<span class="st">"T"</span>, <span class="fl">0.8</span>), <span class="dv">3</span>, bg),</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">IL6      =</span> <span class="fu">ifelse</span>(<span class="fu">on</span>(<span class="st">"Mac"</span>, <span class="fl">0.8</span>), <span class="dv">3</span>, bg),</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">IL6R     =</span> <span class="fu">ifelse</span>(<span class="fu">on</span>(<span class="st">"T"</span>, <span class="fl">0.7</span>), <span class="dv">2</span>, bg),</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">IL6ST    =</span> <span class="fu">ifelse</span>(<span class="fu">on</span>(<span class="fu">c</span>(<span class="st">"T"</span>, <span class="st">"Endo"</span>), <span class="fl">0.9</span>), <span class="dv">3</span>, bg),</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">TNF      =</span> <span class="fu">ifelse</span>(<span class="fu">on</span>(<span class="st">"T"</span>, <span class="fl">0.2</span>), <span class="dv">6</span>, bg),</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">TNFRSF1A =</span> <span class="fu">ifelse</span>(<span class="fu">on</span>(<span class="st">"Endo"</span>, <span class="fl">0.8</span>), <span class="dv">3</span>, bg),</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">MDK      =</span> <span class="fu">rep</span>(<span class="dv">4</span>, n_cell),</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">NCL      =</span> <span class="fu">rep</span>(<span class="dv">4</span>, n_cell),</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">VEGFA    =</span> <span class="fu">ifelse</span>(<span class="fu">on</span>(<span class="st">"Mac"</span>, <span class="fl">0.95</span>), <span class="dv">15</span>, bg),</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">KDR      =</span> <span class="fu">ifelse</span>(<span class="fu">on</span>(<span class="st">"Endo"</span>, <span class="fl">0.15</span>), <span class="fl">1.5</span>, bg))</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>background <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rexp</span>(<span class="dv">500</span>, <span class="dv">1</span> <span class="sc">/</span> <span class="dv">3</span>), <span class="dv">500</span>, n_cell,</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>                     <span class="at">dimnames =</span> <span class="fu">list</span>(<span class="fu">paste0</span>(<span class="st">"bg"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">500</span>), <span class="cn">NULL</span>))</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>mu_all <span class="ot">&lt;-</span> <span class="fu">rbind</span>(mu, background)</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>lr_counts <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rnbinom</span>(<span class="fu">length</span>(mu_all), <span class="at">mu =</span> mu_all, <span class="at">size =</span> <span class="dv">5</span>), <span class="fu">nrow</span>(mu_all),</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>                    <span class="at">dimnames =</span> <span class="fu">list</span>(<span class="fu">rownames</span>(mu_all), <span class="fu">paste0</span>(<span class="st">"c"</span>, <span class="fu">seq_len</span>(n_cell))))</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>lr_log <span class="ot">&lt;-</span> <span class="fu">log1p</span>(<span class="fu">t</span>(<span class="fu">t</span>(lr_counts) <span class="sc">/</span> <span class="fu">colSums</span>(lr_counts)) <span class="sc">*</span> <span class="fl">1e4</span>)</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>grp <span class="ot">&lt;-</span> <span class="fu">factor</span>(groups, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Fib"</span>, <span class="st">"Mac"</span>, <span class="st">"T"</span>, <span class="st">"Endo"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="通讯网络的解读中心性与通讯模式" class="level2" data-number="40.4">
-<h2 data-number="40.4" class="anchored" data-anchor-id="通讯网络的解读中心性与通讯模式"><span class="header-section-number">40.4</span> 通讯网络的解读：中心性与通讯模式</h2>
-<p>得到通讯网络后，CellChat 提供网络分析工具揭示每个细胞类型在信号网络中扮演的角色。中心性（centrality）分析量化细胞类型作为信号<strong>发送者</strong>（outdegree，配体输出强度）还是<strong>接收者</strong>（indegree，受体输入强度）的倾向：</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Compute network centrality to classify signaling roles per cell type</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>cellchat <span class="ot">&lt;-</span> <span class="fu">netAnalysis_computeCentrality</span>(cellchat, <span class="at">slot.name =</span> <span class="st">"netP"</span>)</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Heatmap of outgoing (sender) vs incoming (receiver) signaling strength</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="fu">netAnalysis_signalingRole_heatmap</span>(cellchat, <span class="at">pattern =</span> <span class="st">"outgoing"</span>)</span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="fu">netAnalysis_signalingRole_heatmap</span>(cellchat, <span class="at">pattern =</span> <span class="st">"incoming"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>更进一步，<code>identifyCommunicationPatterns()</code> 用非负矩阵分解（NMF）将复杂的通讯网络分解为若干”通讯模式”，揭示哪些细胞类型协同使用同一组信号通路，从而把数十条通路压缩为少数可解释的功能模块。</p>
+<section id="逐步实现-cellchat-的通讯概率" class="level2" data-number="40.3">
+<h2 data-number="40.3" class="anchored" data-anchor-id="逐步实现-cellchat-的通讯概率"><span class="header-section-number">40.3</span> 逐步实现 CellChat 的通讯概率</h2>
+<p>CellChat 使用人工整理、包含多亚单位复合体的数据库 CellChatDB，并用质量作用定律量化通讯强度（Jin et al., 2021）。它的计算可以拆成四步，每步只需几行代码。</p>
+<section id="第一步用三均值概括每个群体" class="level3" data-number="40.3.1">
+<h3 data-number="40.3.1" class="anchored" data-anchor-id="第一步用三均值概括每个群体"><span class="header-section-number">40.3.1</span> 第一步：用三均值概括每个群体</h3>
+<p>计算之前，表达矩阵先除以其最大值，使所有数值落在 0 到 1 之间。随后每个群体的表达用<strong>三均值</strong>（trimean）概括：</p>
+<p><span class="math display">\[
+\operatorname{TM}=\frac{Q_{1}+2Q_{2}+Q_{3}}{4},
+\]</span></p>
+<p>其中 <span class="math inline">\(Q_1\)</span>、<span class="math inline">\(Q_2\)</span>、<span class="math inline">\(Q_3\)</span> 是四分位数。它的性质很关键：若一个基因在某群中的检出率低于 25 %，三个四分位数都是 0，三均值就是 0。</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>trimean <span class="ot">&lt;-</span> <span class="cf">function</span>(x) <span class="fu">mean</span>(<span class="fu">quantile</span>(x, <span class="fu">c</span>(<span class="fl">0.25</span>, <span class="fl">0.5</span>, <span class="fl">0.5</span>, <span class="fl">0.75</span>)))</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>avg_by <span class="ot">&lt;-</span> <span class="cf">function</span>(M, g, f) {</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sapply</span>(<span class="fu">levels</span>(g), <span class="cf">function</span>(k) <span class="fu">apply</span>(M[, g <span class="sc">==</span> k, <span class="at">drop =</span> <span class="cn">FALSE</span>], <span class="dv">1</span>, f))</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>sig <span class="ot">&lt;-</span> <span class="fu">rownames</span>(mu)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>X <span class="ot">&lt;-</span> lr_log[sig, ] <span class="sc">/</span> <span class="fu">max</span>(lr_log[sig, ])</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">avg_by</span>(lr_counts[sig, ] <span class="sc">&gt;</span> <span class="dv">0</span>, grp, mean), <span class="dv">2</span>)   <span class="co"># detection rate</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">avg_by</span>(X, grp, trimean), <span class="dv">3</span>)</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">avg_by</span>(X, grp, mean), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tbl-trimean" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-trimean-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表&nbsp;2: 三均值与算术均值对不同检出率基因的概括（模拟数据）
+</figcaption>
+<div aria-describedby="tbl-trimean-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>基因与群体</th>
+<th>检出率</th>
+<th>算术均值</th>
+<th>三均值</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CXCL12，Fib</td>
+<td>79 %</td>
+<td>0.429</td>
+<td>0.497</td>
+</tr>
+<tr class="even">
+<td>TNF，T</td>
+<td>22 %</td>
+<td>0.130</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>KDR，Endo</td>
+<td>9 %</td>
+<td>0.035</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>IL6R，Mac</td>
+<td>3 %</td>
+<td>0.009</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>三均值把零星检出（常由环境 RNA 或误分类造成）归零，结果更干净。代价是 TNF：20 % 的 T 细胞确实在强表达，却与背景噪声一起被清除。<strong>三均值默认信号由群体中的多数细胞发出。</strong></p>
+</section>
+<section id="第二步用几何均值处理受体复合体" class="level3" data-number="40.3.2">
+<h3 data-number="40.3.2" class="anchored" data-anchor-id="第二步用几何均值处理受体复合体"><span class="header-section-number">40.3.2</span> 第二步：用几何均值处理受体复合体</h3>
+<p>IL-6 受体需要 IL6R 与 IL6ST 同时存在。CellChat 对亚基取几何均值 <span class="math inline">\(R=(R_1R_2)^{1/2}\)</span>，任一亚基为 0，整体即为 0。以 Endo 为例，IL6ST 的三均值为 0.501，IL6R 为 0。算术均值给出 0.25，会把”半个受体”当成有功能的受体；几何均值给出 0。T 细胞两个亚基分别为 0.290 与 0.459，几何均值为 <span class="math inline">\(\sqrt{0.290\times0.459}=0.365\)</span>。</p>
+</section>
+<section id="第三步质量作用定律与-hill-函数" class="level3" data-number="40.3.3">
+<h3 data-number="40.3.3" class="anchored" data-anchor-id="第三步质量作用定律与-hill-函数"><span class="header-section-number">40.3.3</span> 第三步：质量作用定律与 Hill 函数</h3>
+<p>配体与受体结合的速率正比于两者浓度的乘积，但受体数量有限，信号会饱和。CellChat 用 Hill 函数表达这一点：</p>
+<p><span class="math display">\[
+P_{i,j}=\frac{(L_iR_j)^{n}}{K_h^{n}+(L_iR_j)^{n}}\times(\text{激动剂项})\times(\text{拮抗剂项})\times(\text{群体大小项}),
+\]</span></p>
+<p>默认 <span class="math inline">\(K_h=0.5\)</span>、<span class="math inline">\(n=1\)</span>。共受体在计算 <span class="math inline">\(R_j\)</span> 时以乘法并入；后三项只在数据库有相应注释或设置 <code>population.size = TRUE</code> 时不等于 1。手算一例：Fib→T 的 CXCL12–CXCR4，<span class="math inline">\(L=0.497\)</span>，<span class="math inline">\(R=0.368\)</span>，乘积为 0.183，于是 <span class="math inline">\(P=0.183/(0.5+0.183)=0.268\)</span>。</p>
+<p>注意 <span class="math inline">\(P\)</span> 虽称为”通讯概率”，实际是取值在 0 到 1 之间的<strong>强度分数</strong>，不表示”有 26.8 % 的把握认为通讯发生”。</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pairs <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">CXCL12_CXCR4   =</span> <span class="fu">list</span>(<span class="st">"CXCL12"</span>, <span class="st">"CXCR4"</span>),</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>              <span class="at">IL6_IL6R_IL6ST =</span> <span class="fu">list</span>(<span class="st">"IL6"</span>, <span class="fu">c</span>(<span class="st">"IL6R"</span>, <span class="st">"IL6ST"</span>)),</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>              <span class="at">TNF_TNFRSF1A   =</span> <span class="fu">list</span>(<span class="st">"TNF"</span>, <span class="st">"TNFRSF1A"</span>),</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>              <span class="at">MDK_NCL        =</span> <span class="fu">list</span>(<span class="st">"MDK"</span>, <span class="st">"NCL"</span>),</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>              <span class="at">VEGFA_VEGFR2   =</span> <span class="fu">list</span>(<span class="st">"VEGFA"</span>, <span class="st">"KDR"</span>))</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>gmean <span class="ot">&lt;-</span> <span class="cf">function</span>(M) <span class="fu">exp</span>(<span class="fu">colMeans</span>(<span class="fu">log</span>(M)))</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Returns a sender x receiver x pair array</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>comm_prob <span class="ot">&lt;-</span> <span class="cf">function</span>(X, g, f, <span class="at">Kh =</span> <span class="fl">0.5</span>, <span class="at">n =</span> <span class="dv">1</span>) {</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    A <span class="ot">&lt;-</span> <span class="fu">avg_by</span>(X, g, f)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sapply</span>(pairs, <span class="cf">function</span>(p) {</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>        LR <span class="ot">&lt;-</span> <span class="fu">outer</span>(<span class="fu">gmean</span>(A[p[[<span class="dv">1</span>]], , <span class="at">drop =</span> <span class="cn">FALSE</span>]), <span class="fu">gmean</span>(A[p[[<span class="dv">2</span>]], , <span class="at">drop =</span> <span class="cn">FALSE</span>]))</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>        LR<span class="sc">^</span>n <span class="sc">/</span> (Kh<span class="sc">^</span>n <span class="sc">+</span> LR<span class="sc">^</span>n)</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    }, <span class="at">simplify =</span> <span class="st">"array"</span>)</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>P_obs <span class="ot">&lt;-</span> <span class="fu">comm_prob</span>(X, grp, trimean)</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(P_obs[, , <span class="st">"CXCL12_CXCR4"</span>], <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="第四步打乱细胞标签得到零分布" class="level3" data-number="40.3.4">
+<h3 data-number="40.3.4" class="anchored" data-anchor-id="第四步打乱细胞标签得到零分布"><span class="header-section-number">40.3.4</span> 第四步：打乱细胞标签，得到零分布</h3>
+<p>置换检验的问题是：若细胞类型标签与表达无关，能否碰巧得到同样高的 <span class="math inline">\(P\)</span>？做法是随机打乱标签 100 次，每次重算全部 <span class="math inline">\(P\)</span>，以超过观测值的比例作为 P 值。</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>perm_test <span class="ot">&lt;-</span> <span class="cf">function</span>(X, f, <span class="at">B =</span> <span class="dv">100</span>) {</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    obs <span class="ot">&lt;-</span> <span class="fu">comm_prob</span>(X, grp, f)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    exceed <span class="ot">&lt;-</span> <span class="fu">Reduce</span>(<span class="st">`</span><span class="at">+</span><span class="st">`</span>, <span class="fu">lapply</span>(<span class="fu">seq_len</span>(B), <span class="cf">function</span>(b) <span class="fu">comm_prob</span>(X, <span class="fu">sample</span>(grp), f) <span class="sc">&gt;</span> obs))</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    p <span class="ot">&lt;-</span> exceed <span class="sc">/</span> B</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    p[obs <span class="sc">==</span> <span class="dv">0</span>] <span class="ot">&lt;-</span> <span class="dv">1</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="at">prob =</span> obs, <span class="at">p =</span> p)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>top_link <span class="ot">&lt;-</span> <span class="cf">function</span>(res) {</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(<span class="fu">names</span>(pairs), <span class="cf">function</span>(k) {</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>        ord <span class="ot">&lt;-</span> <span class="fu">order</span>(res<span class="sc">$</span>p[, , k], <span class="sc">-</span>res<span class="sc">$</span>prob[, , k])[<span class="dv">1</span>]</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>        id <span class="ot">&lt;-</span> <span class="fu">arrayInd</span>(ord, <span class="fu">dim</span>(res<span class="sc">$</span>prob)[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>])</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>        <span class="fu">data.frame</span>(<span class="at">pair =</span> k, <span class="at">sender =</span> <span class="fu">levels</span>(grp)[id[<span class="dv">1</span>]], <span class="at">receiver =</span> <span class="fu">levels</span>(grp)[id[<span class="dv">2</span>]],</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>                   <span class="at">prob =</span> <span class="fu">round</span>(res<span class="sc">$</span>prob[, , k][ord], <span class="dv">3</span>), <span class="at">p =</span> res<span class="sc">$</span>p[, , k][ord],</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>                   <span class="at">n_sig =</span> <span class="fu">sum</span>(res<span class="sc">$</span>p[, , k] <span class="sc">&lt;</span> <span class="fl">0.05</span>))</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    }))</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>tm10 <span class="ot">&lt;-</span> <span class="cf">function</span>(x) <span class="fu">mean</span>(x, <span class="at">trim =</span> <span class="fl">0.1</span>)</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>res_tri <span class="ot">&lt;-</span> <span class="fu">perm_test</span>(X, trimean)</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>res_t10 <span class="ot">&lt;-</span> <span class="fu">perm_test</span>(X, tm10)</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a><span class="fu">top_link</span>(res_tri)</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a><span class="fu">top_link</span>(res_t10)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="与软件包核对" class="level3" data-number="40.3.5">
+<h3 data-number="40.3.5" class="anchored" data-anchor-id="与软件包核对"><span class="header-section-number">40.3.5</span> 与软件包核对</h3>
+<p>手写实现是否等同于 CellChat？把 CellChatDB 缩减到这五对，直接比较。</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">suppressPackageStartupMessages</span>(<span class="fu">library</span>(CellChat))</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>cc_toy <span class="ot">&lt;-</span> <span class="fu">createCellChat</span>(<span class="at">object =</span> lr_log, <span class="at">group.by =</span> <span class="st">"labels"</span>,</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>                         <span class="at">meta =</span> <span class="fu">data.frame</span>(<span class="at">labels =</span> grp, <span class="at">samples =</span> <span class="fu">factor</span>(<span class="st">"s1"</span>),</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>                                           <span class="at">row.names =</span> <span class="fu">colnames</span>(lr_log)))</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>db_toy <span class="ot">&lt;-</span> CellChatDB.human</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>db_toy<span class="sc">$</span>interaction <span class="ot">&lt;-</span> db_toy<span class="sc">$</span>interaction[<span class="fu">names</span>(pairs), ]</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>cc_toy<span class="sc">@</span>DB <span class="ot">&lt;-</span> db_toy</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>cc_toy <span class="ot">&lt;-</span> <span class="fu">subsetData</span>(cc_toy)</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>cc_toy<span class="sc">@</span>LR<span class="sc">$</span>LRsig <span class="ot">&lt;-</span> db_toy<span class="sc">$</span>interaction</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>cc_toy <span class="ot">&lt;-</span> <span class="fu">computeCommunProb</span>(cc_toy, <span class="at">type =</span> <span class="st">"triMean"</span>, <span class="at">nboot =</span> <span class="dv">100</span>)</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(cc_toy<span class="sc">@</span>net<span class="sc">$</span>prob <span class="sc">-</span> <span class="fu">unname</span>(P_obs)))</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">cellchat =</span> cc_toy<span class="sc">@</span>net<span class="sc">$</span>pval[cc_toy<span class="sc">@</span>net<span class="sc">$</span>prob <span class="sc">&gt;</span> <span class="dv">0</span>] <span class="sc">&lt;</span> <span class="fl">0.05</span>,</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>      <span class="at">by_hand =</span> res_tri<span class="sc">$</span>p[cc_toy<span class="sc">@</span>net<span class="sc">$</span>prob <span class="sc">&gt;</span> <span class="dv">0</span>] <span class="sc">&lt;</span> <span class="fl">0.05</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>两者的 <span class="math inline">\(P\)</span> 最大相差 <span class="math inline">\(5.6\times10^{-17}\)</span>，即浮点误差；18 条非零连接的显著性判断也完全相同。上面几十行代码就是 CellChat 在没有共受体和激动剂注释时的完整算法。</p>
+</section>
+<section id="置换检验究竟检验什么" class="level3" data-number="40.3.6">
+<h3 data-number="40.3.6" class="anchored" data-anchor-id="置换检验究竟检验什么"><span class="header-section-number">40.3.6</span> 置换检验究竟检验什么</h3>
+<div id="tbl-toy-result" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-toy-result-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表&nbsp;3: 手写 CellChat 在五对配体-受体上的结果（模拟数据）
+</figcaption>
+<div aria-describedby="tbl-toy-result-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>配体-受体对</th>
+<th>三均值：最强连接</th>
+<th><span class="math inline">\(P\)</span></th>
+<th>显著</th>
+<th>10 % 截尾均值：<span class="math inline">\(P\)</span></th>
+<th>显著</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CXCL12–CXCR4</td>
+<td>Fib→T</td>
+<td>0.268</td>
+<td>是</td>
+<td>0.245</td>
+<td>是</td>
+</tr>
+<tr class="even">
+<td>IL6–(IL6R + IL6ST)</td>
+<td>Mac→T</td>
+<td>0.212</td>
+<td>是</td>
+<td>0.187</td>
+<td>是</td>
+</tr>
+<tr class="odd">
+<td>TNF–TNFRSF1A</td>
+<td>无</td>
+<td>0</td>
+<td>否</td>
+<td>0.057（T→Endo）</td>
+<td>是</td>
+</tr>
+<tr class="even">
+<td>MDK–NCL</td>
+<td>Mac→Mac</td>
+<td>0.378</td>
+<td>否</td>
+<td>0.371（Fib→Mac）</td>
+<td>否</td>
+</tr>
+<tr class="odd">
+<td>VEGFA–KDR</td>
+<td>无</td>
+<td>0</td>
+<td>否</td>
+<td>0</td>
+<td>否</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><a href="#tbl-toy-result" class="quarto-xref">表&nbsp;<span>3</span></a> 给出两条重要结论。第一，平均方法决定能看到什么：TNF 信号在三均值下完全消失，改用 10 % 截尾均值后即被检出。研究细胞因子等由少数细胞分泌的信号时，应尝试 <code>type = "truncatedMean"</code>。</p>
+<p>第二，MDK–NCL 的 <span class="math inline">\(P\)</span> 是全表最高的（0.378），却不显著。因为所有细胞都表达它，打乱标签后 <span class="math inline">\(P\)</span> 几乎不变。<strong>置换检验检验的是”这条通讯是否特异于某对细胞类型”，而不是”通讯是否存在”。</strong> 普遍存在的信号在生物学上可能同样重要，但不会出现在显著列表中。</p>
+<p>显著性还取决于细胞数。下面让配体在 A 群、受体在 B 群各只高 10 %，其余条件不变，仅增加每群细胞数。</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>sim_perm_p <span class="ot">&lt;-</span> <span class="cf">function</span>(n, <span class="at">fc =</span> <span class="fl">1.1</span>) {</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    g <span class="ot">&lt;-</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span>, <span class="st">"D"</span>), <span class="at">each =</span> n))</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    m <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="at">L =</span> <span class="fu">ifelse</span>(g <span class="sc">==</span> <span class="st">"A"</span>, <span class="dv">4</span> <span class="sc">*</span> fc, <span class="dv">4</span>), <span class="at">R =</span> <span class="fu">ifelse</span>(g <span class="sc">==</span> <span class="st">"B"</span>, <span class="dv">4</span> <span class="sc">*</span> fc, <span class="dv">4</span>))</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    K <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rnbinom</span>(<span class="fu">length</span>(m), <span class="at">mu =</span> m, <span class="at">size =</span> <span class="dv">5</span>), <span class="dv">2</span>, <span class="at">dimnames =</span> <span class="fu">list</span>(<span class="fu">c</span>(<span class="st">"L"</span>, <span class="st">"R"</span>), <span class="cn">NULL</span>))</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    Z <span class="ot">&lt;-</span> <span class="fu">log1p</span>(K) <span class="sc">/</span> <span class="fu">max</span>(<span class="fu">log1p</span>(K))</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    stat <span class="ot">&lt;-</span> <span class="cf">function</span>(gg) {</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>        A <span class="ot">&lt;-</span> <span class="fu">avg_by</span>(Z, gg, mean)</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>        x <span class="ot">&lt;-</span> A[<span class="st">"L"</span>, <span class="st">"A"</span>] <span class="sc">*</span> A[<span class="st">"R"</span>, <span class="st">"B"</span>]</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>        x <span class="sc">/</span> (<span class="fl">0.5</span> <span class="sc">+</span> x)</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    obs <span class="ot">&lt;-</span> <span class="fu">stat</span>(g)</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mean</span>(<span class="fu">replicate</span>(<span class="dv">200</span>, <span class="fu">stat</span>(<span class="fu">sample</span>(g))) <span class="sc">&gt;</span> obs)</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="fu">sapply</span>(<span class="fu">c</span>(<span class="at">n50 =</span> <span class="dv">50</span>, <span class="at">n200 =</span> <span class="dv">200</span>, <span class="at">n1000 =</span> <span class="dv">1000</span>),</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>       <span class="cf">function</span>(n) <span class="fu">mean</span>(<span class="fu">replicate</span>(<span class="dv">20</span>, <span class="fu">sim_perm_p</span>(n)) <span class="sc">&lt;</span> <span class="fl">0.05</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>每群 50 个细胞时，20 次模拟中有 30 % 显著；200 个细胞时为 95 %；1,000 个细胞时全部显著。 差异的大小始终是 10 %，改变的只是细胞数。这与专题 7.1 的伪重复是同一个问题：置换以细胞为单位，既不代表供体间的可重复性，也不能用来比较两个条件。比较条件时，应对每个供体分别计算 <span class="math inline">\(P\)</span>，再以供体为单位检验。</p>
+</section>
+</section>
+<section id="cellphonedb另一种打分方式" class="level2" data-number="40.4">
+<h2 data-number="40.4" class="anchored" data-anchor-id="cellphonedb另一种打分方式"><span class="header-section-number">40.4</span> CellPhoneDB：另一种打分方式</h2>
+<p>CellPhoneDB 同样使用标签置换，但打分公式不同（Efremova et al., 2020）。它取配体均值与受体均值的<strong>算术平均</strong>，复合体取表达最低的亚基，并要求配体和受体在各自群体中的检出率都不低于 10 %。</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>Y <span class="ot">&lt;-</span> lr_log[sig, ]</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>pct <span class="ot">&lt;-</span> <span class="fu">avg_by</span>(Y <span class="sc">&gt;</span> <span class="dv">0</span>, grp, mean)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>low <span class="ot">&lt;-</span> <span class="cf">function</span>(M, genes) <span class="fu">apply</span>(M[genes, , <span class="at">drop =</span> <span class="cn">FALSE</span>], <span class="dv">2</span>, min)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>cpdb_score <span class="ot">&lt;-</span> <span class="cf">function</span>(M, p) <span class="fu">outer</span>(<span class="fu">low</span>(M, p[[<span class="dv">1</span>]]), <span class="fu">low</span>(M, p[[<span class="dv">2</span>]]), <span class="st">"+"</span>) <span class="sc">/</span> <span class="dv">2</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>M_avg <span class="ot">&lt;-</span> <span class="fu">avg_by</span>(Y, grp, mean)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cpdb_score</span>(M_avg, pairs<span class="sc">$</span>VEGFA_VEGFR2), <span class="dv">2</span>)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(pct[<span class="fu">c</span>(<span class="st">"VEGFA"</span>, <span class="st">"KDR"</span>), ], <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>VEGFA 在 Mac 中极高，KDR 在各群中几乎不表达，Mac→Fib 的分数却有 2.18，与 Mac→Endo 的 2.25 几乎相同。算术平均允许一侧的高表达补偿另一侧的缺失；若没有检出率门槛，Mac 到所有四个群体的连接在 1,000 次置换中全部显著（<span class="math inline">\(P&lt;0.001\)</span>）。10 % 门槛把它们全部排除，其中 Endo 的 KDR 检出率为 9 %，刚好落在门槛之下。CellChat 的乘积形式不存在这种补偿，但会被三均值的 25 % 门槛影响。</p>
 <div class="warning">
-<p><strong>CellChat 与 CellPhoneDB 的方法学差异：</strong> 两者都依赖人工整理的配体-受体数据库，但统计策略不同。CellPhoneDB 直接对配体-受体表达做置换检验、在 L-R 对层面报告显著性；CellChat 额外引入了通路层面的抽象与质量作用模型。二者结果不完全一致是正常的，不应将任一工具的输出当作金标准。对关键通讯结论，建议用两种工具交叉验证，并最终通过湿实验确证。</p>
+<p><strong>两种工具的分歧从何而来：</strong> 两者依赖不同的数据库、平均方法、复合体规则、打分公式与门槛，结果不完全一致是正常的。两者一致也不构成独立验证，因为使用的是同一份表达数据和相似的置换检验。分歧处应回到配体与受体在各群的检出率，判断是哪条规则起了作用。</p>
 </div>
+</section>
+<section id="cellchat-实操pbmc-3k" class="level2" data-number="40.5">
+<h2 data-number="40.5" class="anchored" data-anchor-id="cellchat-实操pbmc-3k"><span class="header-section-number">40.5</span> CellChat 实操：PBMC 3k</h2>
+<section id="推断通讯网络" class="level3" data-number="40.5.1">
+<h3 data-number="40.5.1" class="anchored" data-anchor-id="推断通讯网络"><span class="header-section-number">40.5.1</span> 推断通讯网络</h3>
+<p>输入为第 6 章产出的、带 <code>cell_type</code> 注释的 Seurat 对象 <code>pbmc</code>（2,638 个细胞，9 个类型）。MHC-II 属于 CellChatDB 的”Cell-Cell Contact”类别，因此不能只选”Secreted Signaling”。</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(Seurat)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>expr_log <span class="ot">&lt;-</span> <span class="fu">LayerData</span>(pbmc, <span class="at">assay =</span> <span class="st">"RNA"</span>, <span class="at">layer =</span> <span class="st">"data"</span>)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>meta_cc <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">labels =</span> <span class="fu">droplevels</span>(pbmc<span class="sc">$</span>cell_type), <span class="at">samples =</span> <span class="fu">factor</span>(<span class="st">"pbmc3k"</span>),</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>                      <span class="at">row.names =</span> <span class="fu">colnames</span>(pbmc))</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>run_cellchat <span class="ot">&lt;-</span> <span class="cf">function</span>(meta, <span class="at">type =</span> <span class="st">"triMean"</span>) {</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    cc <span class="ot">&lt;-</span> <span class="fu">createCellChat</span>(<span class="at">object =</span> expr_log, <span class="at">meta =</span> meta, <span class="at">group.by =</span> <span class="st">"labels"</span>)</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    cc<span class="sc">@</span>DB <span class="ot">&lt;-</span> <span class="fu">subsetDB</span>(CellChatDB.human, <span class="at">key =</span> <span class="st">"annotation"</span>,</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>                      <span class="at">search =</span> <span class="fu">c</span>(<span class="st">"Secreted Signaling"</span>, <span class="st">"ECM-Receptor"</span>, <span class="st">"Cell-Cell Contact"</span>))</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    cc <span class="ot">&lt;-</span> <span class="fu">subsetData</span>(cc)</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>    cc <span class="ot">&lt;-</span> <span class="fu">identifyOverExpressedGenes</span>(cc)</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    cc <span class="ot">&lt;-</span> <span class="fu">identifyOverExpressedInteractions</span>(cc)</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    cc <span class="ot">&lt;-</span> <span class="fu">computeCommunProb</span>(cc, <span class="at">type =</span> type, <span class="at">trim =</span> <span class="fl">0.1</span>)</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>    cc <span class="ot">&lt;-</span> <span class="fu">filterCommunication</span>(cc, <span class="at">min.cells =</span> <span class="dv">10</span>)</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>    cc <span class="ot">&lt;-</span> <span class="fu">computeCommunProbPathway</span>(cc)</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aggregateNet</span>(cc)</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>cellchat <span class="ot">&lt;-</span> <span class="fu">run_cellchat</span>(meta_cc)</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>cc_trunc <span class="ot">&lt;-</span> <span class="fu">run_cellchat</span>(meta_cc, <span class="at">type =</span> <span class="st">"truncatedMean"</span>)</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a><span class="co"># Negative control: shuffled cell-type labels</span></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>meta_shuffled <span class="ot">&lt;-</span> meta_cc</span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>meta_shuffled<span class="sc">$</span>labels <span class="ot">&lt;-</span> <span class="fu">sample</span>(meta_cc<span class="sc">$</span>labels)</span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>cc_null <span class="ot">&lt;-</span> <span class="fu">run_cellchat</span>(meta_shuffled)</span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a><span class="fu">sapply</span>(<span class="fu">list</span>(<span class="at">triMean =</span> cellchat, <span class="at">truncatedMean =</span> cc_trunc, <span class="at">shuffled =</span> cc_null),</span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>       <span class="cf">function</span>(cc) <span class="fu">c</span>(<span class="at">links =</span> <span class="fu">sum</span>(cc<span class="sc">@</span>net<span class="sc">$</span>count), <span class="at">pathways =</span> <span class="fu">length</span>(cc<span class="sc">@</span>netP<span class="sc">$</span>pathways)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tbl-cellchat-pbmc" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-cellchat-pbmc-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表&nbsp;4: PBMC 3k 上三次 CellChat 运行的结果
+</figcaption>
+<div aria-describedby="tbl-cellchat-pbmc-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>运行</th>
+<th>显著连接数</th>
+<th>通路数</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>三均值（默认）</td>
+<td>436</td>
+<td>14</td>
+</tr>
+<tr class="even">
+<td>10 % 截尾均值</td>
+<td>965</td>
+<td>34</td>
+</tr>
+<tr class="odd">
+<td>打乱细胞类型标签</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>打乱标签后没有任何显著连接，说明流程的假阳性控制符合预期。两种平均方法的连接数却相差一倍以上：CCL、CXCL 和 IFN-II 等细胞因子通路只在截尾均值下出现。因此<strong>“检测到多少条通讯”是参数的函数</strong>，不能在参数不同的研究之间比较。</p>
+</section>
+<section id="一个陷阱mhc-ii-信号为什么没有指向-cd4-t-细胞" class="level3" data-number="40.5.2">
+<h3 data-number="40.5.2" class="anchored" data-anchor-id="一个陷阱mhc-ii-信号为什么没有指向-cd4-t-细胞"><span class="header-section-number">40.5.2</span> 一个陷阱：MHC-II 信号为什么没有指向 CD4+ T 细胞</h3>
+<p>教科书知识告诉我们，MHC-II 由抗原呈递细胞表达，受体 CD4 位于 CD4+ T 细胞。下面检查 CellChat 的结论。</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">colSums</span>(cellchat<span class="sc">@</span>netP<span class="sc">$</span>prob[, , <span class="st">"MHC-II"</span>]), <span class="dv">3</span>)   <span class="co"># incoming strength</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">colSums</span>(cc_trunc<span class="sc">@</span>netP<span class="sc">$</span>prob[, , <span class="st">"MHC-II"</span>]), <span class="dv">3</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>ct <span class="ot">&lt;-</span> pbmc<span class="sc">$</span>cell_type</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(<span class="at">CD4_detected =</span> <span class="fu">tapply</span>(expr_log[<span class="st">"CD4"</span>, ] <span class="sc">&gt;</span> <span class="dv">0</span>, ct, mean),</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>            <span class="at">CD4_trimean =</span> <span class="fu">tapply</span>(expr_log[<span class="st">"CD4"</span>, ], ct, trimean),</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>            <span class="at">CD3D_detected =</span> <span class="fu">tapply</span>(expr_log[<span class="st">"CD3D"</span>, ] <span class="sc">&gt;</span> <span class="dv">0</span>, ct, mean)), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>结果与教科书知识相反：两类 CD4+ T 细胞接收到的 MHC-II 强度都是 0，DC（1.168）与 FCGR3A+ 单核细胞（1.033）成了仅有的接收者。查看受体即可找到原因。CD4 mRNA 在初始与记忆 CD4+ T 细胞中的检出率只有 6.3 % 与 15.7 %，在 DC 与 FCGR3A+ 单核细胞中却有 34.4 % 与 27.0 %。同一批 T 细胞的 CD3D 检出率超过 85 %，所以问题不在注释。</p>
+<p>CD14+ 单核细胞提供了更直白的例子：其 CD4 检出率为 24.3 %，只比三均值要求的 25 % 低 0.7 个百分点，接收强度便为 0。改用截尾均值后，它立即成为第二大接收者（1.026）。</p>
+<div id="fig-cellchat-mhc2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cellchat-mhc2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/fig-cellchat-mhc2.png" class="img-fluid figure-img" style="width:95.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cellchat-mhc2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+图&nbsp;2: MHC-II 信号的推断结果与 CD4 检出率（PBMC 3k）。左：各细胞类型间的 MHC-II 通讯强度，行为发送者，列为接收者；两类 CD4+ T 细胞所在的列全部为 0。右：各细胞类型中检出 CD4 mRNA 的细胞比例，虚线为三均值要求的 25 %。
+</figcaption>
+</figure>
+</div>
+<p>这不是生物学发现，而是测量偏差。单核细胞和树突状细胞确实转录 CD4，T 细胞表面的 CD4 蛋白丰富，但其 mRNA 丰度低，在 10x v1 数据中大多未被捕获（<a href="#fig-cellchat-mhc2" class="quarto-xref">图&nbsp;<span>2</span></a>）。降低平均门槛只能让记忆 CD4+ T 细胞部分出现，排序仍然错误。专题 7.4 的 CITE-seq 直接测量表面蛋白，正是为了解决这类问题。<strong>对任何关键通讯，都应回查配体和受体在发送者与接收者中的检出率。</strong></p>
+</section>
+<section id="用弦图展示一条通路" class="level3" data-number="40.5.3">
+<h3 data-number="40.5.3" class="anchored" data-anchor-id="用弦图展示一条通路"><span class="header-section-number">40.5.3</span> 用弦图展示一条通路</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">netVisual_aggregate</span>(cellchat, <span class="at">signaling =</span> <span class="st">"MHC-II"</span>, <span class="at">layout =</span> <span class="st">"chord"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>弦的颜色对应发送细胞类型，宽度与通讯强度成正比。弦图适合展示概貌，不适合比较数值；需要定量比较时，应使用 <a href="#fig-cellchat-mhc2" class="quarto-xref">图&nbsp;<span>2</span></a> 左图那样的热图。</p>
+</section>
+</section>
+<section id="通讯网络的解读中心性与通讯模式" class="level2" data-number="40.6">
+<h2 data-number="40.6" class="anchored" data-anchor-id="通讯网络的解读中心性与通讯模式"><span class="header-section-number">40.6</span> 通讯网络的解读：中心性与通讯模式</h2>
+<section id="中心性谁在发送谁在接收" class="level3" data-number="40.6.1">
+<h3 data-number="40.6.1" class="anchored" data-anchor-id="中心性谁在发送谁在接收"><span class="header-section-number">40.6.1</span> 中心性：谁在发送，谁在接收</h3>
+<p>一条通路的结果是一个”发送者 × 接收者”矩阵。行和（outdegree）衡量总发送强度，列和（indegree）衡量总接收强度。流介数（flow betweenness）衡量一个群体在多大程度上处于其他群体之间的信号路径上，CellChat 称之为中介者（mediator）；信息中心性（information centrality）则对应影响者（influencer）。</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>cellchat <span class="ot">&lt;-</span> <span class="fu">netAnalysis_computeCentrality</span>(cellchat, <span class="at">slot.name =</span> <span class="st">"netP"</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>role <span class="ot">&lt;-</span> cellchat<span class="sc">@</span>netP<span class="sc">$</span>centr[[<span class="st">"MHC-II"</span>]]</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(<span class="at">sender =</span> role<span class="sc">$</span>outdeg, <span class="at">receiver =</span> role<span class="sc">$</span>indeg, <span class="at">mediator =</span> role<span class="sc">$</span>flowbet), <span class="dv">3</span>)</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="fu">netAnalysis_signalingRole_heatmap</span>(cellchat, <span class="at">pattern =</span> <span class="st">"outgoing"</span>)</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="fu">netAnalysis_signalingRole_heatmap</span>(cellchat, <span class="at">pattern =</span> <span class="st">"incoming"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>MHC-II 的主要发送者是 DC（0.750）、B 细胞（0.634）、FCGR3A+ 单核细胞（0.358）和 CD14+ 单核细胞（0.332），与抗原呈递细胞的身份吻合。接收者只有 DC（1.168）与 FCGR3A+ 单核细胞（1.033），延续了上文的 CD4 检出偏差。中心性是对 <span class="math inline">\(P\)</span> 矩阵的再加工，<strong>上游的偏差会原样传递，并且看起来更像结论</strong>。例如 DC 的中介者得分最高，只是因为它被误判为主要接收者。</p>
+</section>
+<section id="通讯模式非负矩阵分解在做什么" class="level3" data-number="40.6.2">
+<h3 data-number="40.6.2" class="anchored" data-anchor-id="通讯模式非负矩阵分解在做什么"><span class="header-section-number">40.6.2</span> 通讯模式：非负矩阵分解在做什么</h3>
+<p>当通路有几十条时，<code>identifyCommunicationPatterns()</code> 用非负矩阵分解（Non-negative Matrix Factorization, NMF）压缩”细胞类型 × 通路”矩阵：<span class="math inline">\(V\approx WH\)</span>，其中 <span class="math inline">\(W\)</span> 说明每个细胞类型使用各模式的程度，<span class="math inline">\(H\)</span> 说明每个模式包含哪些通路。两者都不允许为负，因此结果是”相加”的部件，便于解释。下面用 6 个细胞类型、8 条通路和 2 个已知模式检验。</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>pattern_true <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>), <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="fl">0.2</span>, <span class="dv">0</span>))</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>usage_true <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="at">Fib =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>), <span class="at">Endo =</span> <span class="fu">c</span>(<span class="fl">0.8</span>, <span class="fl">0.1</span>), <span class="at">Mac =</span> <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="dv">1</span>),</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>                    <span class="at">DC =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.9</span>), <span class="at">T =</span> <span class="fu">c</span>(<span class="fl">0.4</span>, <span class="fl">0.4</span>), <span class="at">B =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.2</span>))</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>V <span class="ot">&lt;-</span> usage_true <span class="sc">%*%</span> pattern_true <span class="sc">+</span> <span class="fu">matrix</span>(<span class="fu">runif</span>(<span class="dv">48</span>, <span class="dv">0</span>, <span class="fl">0.08</span>), <span class="dv">6</span>)</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Multiplicative updates keep every entry non-negative</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>nmf_mu <span class="ot">&lt;-</span> <span class="cf">function</span>(V, k, <span class="at">iter =</span> <span class="dv">500</span>) {</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>    W <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">runif</span>(<span class="fu">nrow</span>(V) <span class="sc">*</span> k), <span class="fu">nrow</span>(V), <span class="at">dimnames =</span> <span class="fu">list</span>(<span class="fu">rownames</span>(V), <span class="cn">NULL</span>))</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    H <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">runif</span>(k <span class="sc">*</span> <span class="fu">ncol</span>(V)), k)</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_len</span>(iter)) {</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>        H <span class="ot">&lt;-</span> H <span class="sc">*</span> (<span class="fu">t</span>(W) <span class="sc">%*%</span> V) <span class="sc">/</span> (<span class="fu">t</span>(W) <span class="sc">%*%</span> W <span class="sc">%*%</span> H <span class="sc">+</span> <span class="fl">1e-9</span>)</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>        W <span class="ot">&lt;-</span> W <span class="sc">*</span> (V <span class="sc">%*%</span> <span class="fu">t</span>(H)) <span class="sc">/</span> (W <span class="sc">%*%</span> H <span class="sc">%*%</span> <span class="fu">t</span>(H) <span class="sc">+</span> <span class="fl">1e-9</span>)</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>    s <span class="ot">&lt;-</span> <span class="fu">apply</span>(H, <span class="dv">1</span>, max)</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="at">W =</span> <span class="fu">sweep</span>(W, <span class="dv">2</span>, s, <span class="st">"*"</span>), <span class="at">H =</span> H <span class="sc">/</span> s, <span class="at">error =</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>((V <span class="sc">-</span> W <span class="sc">%*%</span> H)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> <span class="fu">sum</span>(V<span class="sc">^</span><span class="dv">2</span>)))</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>fit2 <span class="ot">&lt;-</span> <span class="fu">nmf_mu</span>(V, <span class="dv">2</span>)</span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(fit2<span class="sc">$</span>W, <span class="dv">2</span>)</span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(fit2<span class="sc">$</span>H, <span class="dv">2</span>)</span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">sapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, <span class="cf">function</span>(k) <span class="fu">nmf_mu</span>(V, k)<span class="sc">$</span>error), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>分解准确恢复了设定：一个模式由通路 1–3 组成，由 Fib（1.04）和 Endo（0.86）使用；另一个由通路 4–6 组成，由 Mac（1.04）和 DC（0.92）使用；T 细胞对两者各用约 0.4。相对误差在 <span class="math inline">\(k=1\)</span> 时为 0.620，<span class="math inline">\(k=2\)</span> 时骤降到 0.033，之后几乎不变，提示模式数为 2。真实数据的拐点很少如此清晰，<code>selectK()</code> 用多次随机初始化的稳定性帮助选择 <span class="math inline">\(k\)</span>。</p>
+</section>
+</section>
+<section id="从配体到下游响应nichenet-的思路" class="level2" data-number="40.7">
+<h2 data-number="40.7" class="anchored" data-anchor-id="从配体到下游响应nichenet-的思路"><span class="header-section-number">40.7</span> 从配体到下游响应：NicheNet 的思路</h2>
+<p>前面的方法只看配体与受体是否表达。NicheNet 反过来问：接收细胞中变化的基因，最像是哪个配体造成的（Browaeys et al., 2020）？它整合信号通路与转录调控数据库，为每个配体预先算出对全部基因的”调控潜力”，再比较调控潜力与实际响应基因是否吻合。下面的模拟中，4 个配体各有 40 个高潜力靶基因，真正起作用的是 IFNB；观测到的 40 个响应基因里，25 个来自它的靶基因，15 个是无关噪声。</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>n_gene <span class="ot">&lt;-</span> <span class="dv">500</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>potential <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="fu">c</span>(<span class="at">IFNB =</span> <span class="dv">1</span>, <span class="at">TNF =</span> <span class="dv">2</span>, <span class="at">TGFB =</span> <span class="dv">3</span>, <span class="at">IL6 =</span> <span class="dv">4</span>), <span class="cf">function</span>(i) {</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    x <span class="ot">&lt;-</span> <span class="fu">rbeta</span>(n_gene, <span class="dv">1</span>, <span class="dv">12</span>)</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    x[<span class="fu">sample</span>(n_gene, <span class="dv">40</span>)] <span class="ot">&lt;-</span> <span class="fu">rbeta</span>(<span class="dv">40</span>, <span class="dv">5</span>, <span class="dv">3</span>)</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    x</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>ifnb_target <span class="ot">&lt;-</span> <span class="fu">order</span>(<span class="sc">-</span>potential[, <span class="st">"IFNB"</span>])[<span class="dv">1</span><span class="sc">:</span><span class="dv">40</span>]</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>responsive <span class="ot">&lt;-</span> <span class="fu">seq_len</span>(n_gene) <span class="sc">%in%</span> <span class="fu">c</span>(<span class="fu">sample</span>(ifnb_target, <span class="dv">25</span>),</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>                                     <span class="fu">sample</span>(<span class="fu">setdiff</span>(<span class="fu">seq_len</span>(n_gene), ifnb_target), <span class="dv">15</span>))</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>average_precision <span class="ot">&lt;-</span> <span class="fu">apply</span>(potential, <span class="dv">2</span>, <span class="cf">function</span>(s) {</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>    hit <span class="ot">&lt;-</span> responsive[<span class="fu">order</span>(<span class="sc">-</span>s)]</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mean</span>((<span class="fu">cumsum</span>(hit) <span class="sc">/</span> <span class="fu">seq_along</span>(hit))[hit])</span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(<span class="at">pearson =</span> <span class="fu">cor</span>(potential, responsive)[, <span class="dv">1</span>], average_precision), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>IFNB 的相关系数为 0.490，平均精度为 0.403；其余配体的相关系数不超过 0.05，平均精度约为 0.10，接近随机水平 0.08。即使超过三分之一的响应基因是噪声，真正的配体仍被清楚地识别。这一思路的优势是使用了<strong>响应</strong>证据，局限是依赖先验网络：下游靶基因相近的配体（如 IFN-α 与 IFN-β）无法区分。</p>
 <hr>
 </section>
 </section>
 <section id="基因调控网络推断scenic" class="level1" data-number="41">
 <h1 data-number="41"><span class="header-section-number">41</span> 基因调控网络推断：SCENIC</h1>
-<section id="从共表达到调控scenic-的三步框架" class="level2" data-number="41.1">
-<h2 data-number="41.1" class="anchored" data-anchor-id="从共表达到调控scenic-的三步框架"><span class="header-section-number">41.1</span> 从共表达到调控：SCENIC 的三步框架</h2>
-<p>差异表达告诉我们哪些基因变了，却不告诉我们谁在指挥这些变化。基因调控网络推断的目标是识别转录因子（Transcription Factor, TF）及其靶基因构成的调控关系。SCENIC（Single-Cell rEgulatory Network Inference and Clustering）是单细胞 GRN 推断的标杆工具，其精妙之处在于用三步逐级提纯，把海量的统计共表达关系收敛为有生物学依据的调控模块（Aibar et al., 2017）：</p>
+<section id="从共表达到调控三步框架" class="level2" data-number="41.1">
+<h2 data-number="41.1" class="anchored" data-anchor-id="从共表达到调控三步框架"><span class="header-section-number">41.1</span> 从共表达到调控：三步框架</h2>
+<p>差异表达告诉我们哪些基因变了，却不告诉我们谁在指挥这些变化。基因调控网络推断的目标是识别转录因子（Transcription Factor, TF）及其靶基因构成的调控关系（<a href="#fig-grn" class="quarto-xref">图&nbsp;<span>3</span></a>）。SCENIC（Single-Cell rEgulatory Network Inference and Clustering）用三步逐级提纯，把海量的统计共表达关系收敛为有序列依据的调控模块（Aibar et al., 2017）：</p>
 <ol type="1">
-<li><strong>共表达网络构建（GENIE3 / GRNBoost2）</strong>：对每个基因，用树集成模型从所有 TF 的表达预测其表达，以变量重要性作为 TF-靶基因候选关系的权重（原理参见专题 5.6 的 GENIE3）。这一步只用表达数据，会产生大量假阳性——共表达不等于调控。</li>
-<li><strong>motif 富集过滤（RcisTarget）</strong>：对每个 TF 的候选靶基因集，检验这些靶基因的启动子/调控区是否显著富集该 TF 的结合 motif。只有同时满足”共表达”与”motif 证据”的 TF-靶基因关系才被保留，构成一个 <strong>Regulon（调控子）</strong>——即一个 TF 及其经 motif 验证的直接靶基因集合。</li>
-<li><strong>调控子活性打分（AUCell）</strong>：对每个细胞，用 AUCell 计算每个 Regulon 的活性得分——本质是该 Regulon 的靶基因在该细胞表达排名中的富集程度（曲线下面积 AUC）。由此得到”细胞 × Regulon 活性”矩阵，可像表达矩阵一样用于聚类与可视化。</li>
+<li><strong>共表达网络构建（GENIE3 / GRNBoost2）</strong>：对每个基因，用树集成模型从所有 TF 的表达预测其表达，以变量重要性作为 TF-靶基因候选关系的权重（原理参见专题 5.6）。</li>
+<li><strong>motif 富集过滤（RcisTarget）</strong>：检验每个 TF 的候选靶基因的调控区是否富集该 TF 的结合 motif，只保留有 motif 支持的靶基因，构成一个 <strong>Regulon（调控子）</strong>。</li>
+<li><strong>调控子活性打分（AUCell）</strong>：对每个细胞，计算 Regulon 的靶基因在该细胞表达排名中的富集程度，得到”细胞 × Regulon”活性矩阵。</li>
 </ol>
 <div id="fig-grn" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
@@ -818,97 +1292,503 @@ window.Quarto = {
 <img src="https://upload.wikimedia.org/wikipedia/commons/c/c4/Gene_Regulatory_Network.jpg" class="img-fluid figure-img" style="width:70.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-grn-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-图&nbsp;2: 基因调控网络示意图。转录因子与靶基因构成有向调控关系，网络拓扑决定细胞状态的稳定与转换。
+图&nbsp;3: 基因调控网络示意图。转录因子与靶基因构成有向调控关系，网络拓扑决定细胞状态的稳定与转换。
 </figcaption>
 </figure>
 </div>
-<p>SCENIC 的核心价值在于第二步：通过引入 motif 这一独立的、机制性的证据，它从纯统计的共表达关系中筛出了更可能是真实直接调控的关系，大幅降低了假阳性。</p>
 </section>
-<section id="regulon-与-aucell-的意义" class="level2" data-number="41.2">
-<h2 data-number="41.2" class="anchored" data-anchor-id="regulon-与-aucell-的意义"><span class="header-section-number">41.2</span> Regulon 与 AUCell 的意义</h2>
-<p>Regulon 活性比单个 TF 的表达量更能反映其调控功能。原因有二：其一，TF 常受翻译后调控，其 mRNA 水平未必反映蛋白活性；其二，AUCell 基于一组靶基因的协同富集，对单个基因的测量噪声（dropout）更鲁棒。因此，“某细胞中某 Regulon 高活性”比”某细胞高表达某 TF”是更可靠的调控状态读数。</p>
+<section id="一个已知真相的调控网络" class="level2" data-number="41.2">
+<h2 data-number="41.2" class="anchored" data-anchor-id="一个已知真相的调控网络"><span class="header-section-number">41.2</span> 一个已知真相的调控网络</h2>
+<p>模拟包含 600 个细胞、8 个 TF 和 200 个基因。TF1–TF6 各直接调控 20 个基因，其余 80 个基因不受调控。网络中埋了两个陷阱：TF1 激活 TF2，因此 TF1 与 TF2 的靶基因存在<strong>间接</strong>相关；TF7 与 TF3 共同变化，但 TF7 没有任何靶基因。TF8 独立变化，同样没有靶基因。</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(GENIE3)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>n_cell <span class="ot">&lt;-</span> <span class="dv">600</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>hill <span class="ot">&lt;-</span> <span class="cf">function</span>(x, <span class="at">k =</span> <span class="dv">1</span>, <span class="at">n =</span> <span class="dv">2</span>) x<span class="sc">^</span>n <span class="sc">/</span> (k<span class="sc">^</span>n <span class="sc">+</span> x<span class="sc">^</span>n)</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>tf <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">8</span>, <span class="cf">function</span>(k) <span class="fu">rgamma</span>(n_cell, <span class="dv">2</span>, <span class="dv">2</span>))</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(tf) <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">"TF"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">8</span>)</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>tf[, <span class="st">"TF2"</span>] <span class="ot">&lt;-</span> <span class="fl">0.3</span> <span class="sc">*</span> tf[, <span class="st">"TF2"</span>] <span class="sc">+</span> <span class="fl">1.6</span> <span class="sc">*</span> <span class="fu">hill</span>(tf[, <span class="st">"TF1"</span>])   <span class="co"># cascade</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>tf[, <span class="st">"TF7"</span>] <span class="ot">&lt;-</span> <span class="fl">0.4</span> <span class="sc">*</span> tf[, <span class="st">"TF7"</span>] <span class="sc">+</span> <span class="fl">0.8</span> <span class="sc">*</span> tf[, <span class="st">"TF3"</span>]         <span class="co"># co-varying bystander</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>genes <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">"g"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">200</span>)</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>targets <span class="ot">&lt;-</span> <span class="fu">setNames</span>(<span class="fu">lapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>, <span class="cf">function</span>(k) <span class="fu">paste0</span>(<span class="st">"g"</span>, (k <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="dv">20</span> <span class="sc">+</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>)), <span class="fu">paste0</span>(<span class="st">"TF"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>))</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>activity <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fl">0.2</span>, n_cell, <span class="dv">200</span>, <span class="at">dimnames =</span> <span class="fu">list</span>(<span class="cn">NULL</span>, genes))</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (k <span class="cf">in</span> <span class="fu">names</span>(targets)) {</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>    activity[, targets[[k]]] <span class="ot">&lt;-</span> activity[, targets[[k]]] <span class="sc">+</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">hill</span>(tf[, k])</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>mu_grn <span class="ot">&lt;-</span> <span class="fu">cbind</span>(tf <span class="sc">*</span> <span class="dv">3</span>, <span class="fu">sweep</span>(activity, <span class="dv">2</span>, <span class="fu">runif</span>(<span class="dv">200</span>, <span class="dv">1</span>, <span class="dv">4</span>), <span class="st">"*"</span>))</span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>depth_grn <span class="ot">&lt;-</span> <span class="fu">exp</span>(<span class="fu">rnorm</span>(n_cell, <span class="dv">0</span>, <span class="fl">0.25</span>))</span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>grn_counts <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rnbinom</span>(<span class="fu">length</span>(mu_grn), <span class="at">mu =</span> mu_grn <span class="sc">*</span> depth_grn, <span class="at">size =</span> <span class="dv">5</span>),</span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a>                     n_cell, <span class="at">dimnames =</span> <span class="fu">dimnames</span>(mu_grn))</span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a>other <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rnbinom</span>(n_cell <span class="sc">*</span> <span class="dv">300</span>, <span class="at">mu =</span> <span class="dv">3</span> <span class="sc">*</span> depth_grn, <span class="at">size =</span> <span class="dv">5</span>), n_cell)</span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a>lib_grn <span class="ot">&lt;-</span> <span class="fu">rowSums</span>(grn_counts) <span class="sc">+</span> <span class="fu">rowSums</span>(other)</span>
+<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a>expr_grn <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">log1p</span>(grn_counts <span class="sc">/</span> lib_grn <span class="sc">*</span> <span class="fu">median</span>(lib_grn)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="第一步共表达模块含有一半以上的错误靶基因" class="level3" data-number="41.2.1">
+<h3 data-number="41.2.1" class="anchored" data-anchor-id="第一步共表达模块含有一半以上的错误靶基因"><span class="header-section-number">41.2.1</span> 第一步：共表达模块含有一半以上的错误靶基因</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>W_grn <span class="ot">&lt;-</span> <span class="fu">GENIE3</span>(expr_grn, <span class="at">regulators =</span> <span class="fu">colnames</span>(tf), <span class="at">targets =</span> genes, <span class="at">nTrees =</span> <span class="dv">500</span>)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>modules <span class="ot">&lt;-</span> <span class="fu">apply</span>(W_grn[<span class="fu">colnames</span>(tf), ], <span class="dv">1</span>, <span class="cf">function</span>(w) <span class="fu">names</span>(<span class="fu">sort</span>(w, <span class="at">decreasing =</span> <span class="cn">TRUE</span>))[<span class="dv">1</span><span class="sc">:</span><span class="dv">40</span>],</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>                 <span class="at">simplify =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>in_set <span class="ot">&lt;-</span> <span class="cf">function</span>(m, t) <span class="fu">sum</span>(m <span class="sc">%in%</span> t)</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">direct =</span> <span class="fu">mapply</span>(in_set, modules[<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>], targets),</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>           <span class="at">row.names =</span> <span class="fu">names</span>(targets))</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">TF1_module_with_TF2_targets =</span> <span class="fu">in_set</span>(modules<span class="sc">$</span>TF1, targets<span class="sc">$</span>TF2),</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">TF7_module_with_TF3_targets =</span> <span class="fu">in_set</span>(modules<span class="sc">$</span>TF7, targets<span class="sc">$</span>TF3))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>GENIE3 找全了真正的靶基因：TF1–TF6 的 20 个直接靶基因全部进入各自权重最高的 40 个。但 TF1 模块的另外 20 个恰好是 TF2 的全部靶基因，来自级联的间接相关；没有任何靶基因的 TF7，模块中有 19 个属于 TF3。8 个模块共 320 条边，只有 120 条正确，精确率为 37.5 %。这些错误不是噪声，增加细胞数也不会消失，因为间接相关是真实存在的相关。</p>
 </section>
-<section id="pyscenic-实操" class="level2" data-number="41.3">
-<h2 data-number="41.3" class="anchored" data-anchor-id="pyscenic-实操"><span class="header-section-number">41.3</span> pySCENIC 实操</h2>
-<p>由于 SCENIC 的共表达步骤计算量大，大规模数据推荐使用 Python 实现 pySCENIC，它用更快的 GRNBoost2（基于梯度提升树）替代 GENIE3，并与 Scanpy/AnnData 生态兼容（Van de Sande et al., 2020）。</p>
-<div class="note">
-<p><strong>运行环境说明：</strong> 本节代码使用 Python 的 pySCENIC（<code>pip install pyscenic</code>）。运行需要三类辅助数据库文件：TF 列表、cisTarget motif 排名数据库（<code>.feather</code>）与 motif 注释表（<code>.tbl</code>），均可从 SCENIC 官方资源下载（物种特异）。共表达步骤对数千细胞仍可能耗时数十分钟，属重计算任务，课堂演示建议预先缓存中间结果。</p>
+<section id="第二步用-motif-排名库剪枝" class="level3" data-number="41.2.2">
+<h3 data-number="41.2.2" class="anchored" data-anchor-id="第二步用-motif-排名库剪枝"><span class="header-section-number">41.2.2</span> 第二步：用 motif 排名库剪枝</h3>
+<p>RcisTarget 的数据库是一张预先算好的排名表：对每个 motif，把全基因组的基因按其调控区与该 motif 的匹配程度排序。给定一个共表达模块，计算分三步。首先，沿某个 motif 的排名从前往后走，每遇到一个模块基因就加 1，得到<strong>恢复曲线</strong>；只看排名最前的一小段（这里取前 5 %），其曲线下面积即 AUC。然后，把该 motif 的 AUC 与全部 motif 比较，得到标准化富集分数 <span class="math inline">\(\mathrm{NES}=(\mathrm{AUC}-\text{均值})/\text{标准差}\)</span>，以 <span class="math inline">\(\mathrm{NES}\ge3\)</span> 为富集。最后，找到恢复曲线超出背景（均值加两倍标准差）最多的位置，只保留排在该位置之前的模块基因，称为前沿（leading edge）。</p>
+<p>下面模拟 100 个 motif 对 2,000 个基因的排名。motif1–motif6 分别属于 TF1–TF6，各有 16/20 个真实靶基因排在前列；motif7 与 motif8 属于 TF7 与 TF8，排名随机；其余 motif 不对应任何 TF。</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>universe <span class="ot">&lt;-</span> <span class="fu">c</span>(genes, <span class="fu">paste0</span>(<span class="st">"x"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">1800</span>))</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">7</span>)</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>rank_db <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">replicate</span>(<span class="dv">100</span>, <span class="fu">sample</span>(<span class="fu">length</span>(universe))))</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="fu">dimnames</span>(rank_db) <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="fu">paste0</span>(<span class="st">"motif"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">100</span>), universe)</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (k <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>) {</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>    score <span class="ot">&lt;-</span> <span class="fu">setNames</span>(<span class="fu">runif</span>(<span class="fu">length</span>(universe)), universe)</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>    score[<span class="fu">sample</span>(targets[[k]], <span class="dv">16</span>)] <span class="ot">&lt;-</span> <span class="fu">runif</span>(<span class="dv">16</span>, <span class="dv">0</span>, <span class="fl">0.03</span>)</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>    rank_db[k, ] <span class="ot">&lt;-</span> <span class="fu">rank</span>(score)</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>max_rank <span class="ot">&lt;-</span> <span class="fl">0.05</span> <span class="sc">*</span> <span class="fu">length</span>(universe)</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>recovery <span class="ot">&lt;-</span> <span class="cf">function</span>(ranks, gs) <span class="fu">cumsum</span>(<span class="fu">tabulate</span>(ranks[gs], <span class="at">nbins =</span> max_rank))</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>prune <span class="ot">&lt;-</span> <span class="cf">function</span>(k) {</span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>    gs <span class="ot">&lt;-</span> modules[[k]]</span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>    rc <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">apply</span>(rank_db, <span class="dv">1</span>, recovery, <span class="at">gs =</span> gs))</span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>    auc <span class="ot">&lt;-</span> <span class="fu">rowSums</span>(rc) <span class="sc">/</span> (max_rank <span class="sc">*</span> <span class="fu">length</span>(gs))</span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>    nes <span class="ot">&lt;-</span> (auc <span class="sc">-</span> <span class="fu">mean</span>(auc)) <span class="sc">/</span> <span class="fu">sd</span>(auc)</span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>    own <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">"motif"</span>, k)</span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>    cutoff <span class="ot">&lt;-</span> <span class="fu">which.max</span>(rc[own, ] <span class="sc">-</span> (<span class="fu">colMeans</span>(rc) <span class="sc">+</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">apply</span>(rc, <span class="dv">2</span>, sd)))</span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>    kept <span class="ot">&lt;-</span> <span class="cf">if</span> (nes[own] <span class="sc">&gt;=</span> <span class="dv">3</span>) gs[rank_db[own, gs] <span class="sc">&lt;=</span> cutoff] <span class="cf">else</span> <span class="fu">character</span>()</span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="at">kept =</span> kept,</span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>         <span class="at">row =</span> <span class="fu">data.frame</span>(<span class="at">TF =</span> <span class="fu">names</span>(modules)[k], <span class="at">own_NES =</span> <span class="fu">round</span>(nes[[own]], <span class="dv">2</span>),</span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a>                          <span class="at">best_motif =</span> <span class="fu">names</span>(<span class="fu">which.max</span>(nes)), <span class="at">best_NES =</span> <span class="fu">round</span>(<span class="fu">max</span>(nes), <span class="dv">2</span>),</span>
+<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a>                          <span class="at">kept =</span> <span class="fu">length</span>(kept),</span>
+<span id="cb16-25"><a href="#cb16-25" aria-hidden="true" tabindex="-1"></a>                          <span class="at">direct =</span> <span class="cf">if</span> (k <span class="sc">&lt;=</span> <span class="dv">6</span>) <span class="fu">in_set</span>(kept, targets[[k]]) <span class="cf">else</span> <span class="dv">0</span>))</span>
+<span id="cb16-26"><a href="#cb16-26" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb16-27"><a href="#cb16-27" aria-hidden="true" tabindex="-1"></a>pruned <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">8</span>, prune)</span>
+<span id="cb16-28"><a href="#cb16-28" aria-hidden="true" tabindex="-1"></a><span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(pruned, <span class="st">`</span><span class="at">[[</span><span class="st">`</span>, <span class="st">"row"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tbl-motif-prune" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-motif-prune-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表&nbsp;5: motif 剪枝前后的模块组成（模拟数据）
+</figcaption>
+<div aria-describedby="tbl-motif-prune-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>TF</th>
+<th>自身 motif 的 NES</th>
+<th>NES 最高的 motif</th>
+<th>剪枝前：直接 / 全部</th>
+<th>剪枝后：直接 / 全部</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>TF1</td>
+<td>5.71</td>
+<td>motif2（6.18）</td>
+<td>20 / 40</td>
+<td>16 / 18</td>
+</tr>
+<tr class="even">
+<td>TF2</td>
+<td>6.39</td>
+<td>motif2（6.39）</td>
+<td>20 / 40</td>
+<td>17 / 17</td>
+</tr>
+<tr class="odd">
+<td>TF3</td>
+<td>7.75</td>
+<td>motif3（7.75）</td>
+<td>20 / 40</td>
+<td>16 / 18</td>
+</tr>
+<tr class="even">
+<td>TF4</td>
+<td>7.29</td>
+<td>motif4（7.29）</td>
+<td>20 / 40</td>
+<td>16 / 16</td>
+</tr>
+<tr class="odd">
+<td>TF5</td>
+<td>7.78</td>
+<td>motif5（7.78）</td>
+<td>20 / 40</td>
+<td>16 / 18</td>
+</tr>
+<tr class="even">
+<td>TF6</td>
+<td>8.21</td>
+<td>motif6（8.21）</td>
+<td>20 / 40</td>
+<td>16 / 19</td>
+</tr>
+<tr class="odd">
+<td>TF7</td>
+<td>−0.77</td>
+<td>motif3（7.78）</td>
+<td>0 / 40</td>
+<td>0 / 0</td>
+</tr>
+<tr class="even">
+<td>TF8</td>
+<td>0.43</td>
+<td>motif23（2.93）</td>
+<td>0 / 40</td>
+<td>0 / 0</td>
+</tr>
+</tbody>
+</table>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> loompy <span class="im">as</span> lp</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyscenic.utils <span class="im">import</span> load_tf_names</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 1: GRNBoost2 co-expression network (TF -&gt; target importance)</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Run via the CLI for parallelism; shown here as the canonical command:</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="co">#   pyscenic grn expr_mat.loom allTFs_hg38.txt -o adj.tsv --num_workers 4</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 2: prune co-expression modules by cisTarget motif enrichment -&gt; Regulons</span></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="co">#   pyscenic ctx adj.tsv \</span></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="co">#       hg38__refseq-r80__500bp_up_and_100bp_down_tss.mc9nr.feather \</span></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="co">#       --annotations_fname motifs-v9-nr.hgnc.tbl \</span></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="co">#       --expression_mtx_fname expr_mat.loom \</span></span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="co">#       --output reg.csv --num_workers 4</span></span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 3: AUCell scores each cell for each Regulon's activity</span></span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="co">#   pyscenic aucell expr_mat.loom reg.csv --output pyscenic_output.loom --num_workers 4</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> scanpy <span class="im">as</span> sc</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Load the AUCell Regulon-activity matrix (cells x regulons) for downstream analysis</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>lf <span class="op">=</span> lp.<span class="ex">connect</span>(<span class="st">"pyscenic_output.loom"</span>, mode<span class="op">=</span><span class="st">"r"</span>, validate<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>auc_mtx <span class="op">=</span> pd.DataFrame(lf.ca.RegulonsAUC, index<span class="op">=</span>lf.ca.CellID)</span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>lf.close()</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Cell-type-averaged Regulon activity reveals lineage-defining TFs</span></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="co"># (e.g., high EOMES/TBX21 regulon activity in T/NK cells)</span></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>auc_mtx[<span class="st">"cell_type"</span>] <span class="op">=</span> adata.obs[<span class="st">"cell_type"</span>].values</span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>regulon_by_celltype <span class="op">=</span> auc_mtx.groupby(<span class="st">"cell_type"</span>).mean()</span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(regulon_by_celltype.iloc[:, :<span class="dv">5</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Heatmap of Regulon activity across cell types highlights master regulators</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>sc.pl.matrixplot(</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    adata,</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    var_names<span class="op">=</span>adata.var_names,    <span class="co"># replace with top regulons of interest</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    groupby<span class="op">=</span><span class="st">"cell_type"</span>,</span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    title<span class="op">=</span><span class="st">"Regulon activity by cell type"</span>,</span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    save<span class="op">=</span><span class="st">"regulon_heatmap.png"</span>,</span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>上述热图的典型形态是：每种细胞类型由一组特异的高活性 Regulon 定义（呈对角线状的活性分块），这些 TF 即该细胞类型的”主调控因子”（master regulator）。</p>
+</figure>
+</div>
+<p>剪枝后保留 106 条边，其中 97 条正确，精确率由 37.5 % 升到 91.5 %；代价是召回率由 100 % 降到 80.8 %，丢失的主要是调控区没有典型 motif 的真靶基因。两行特别值得看。TF1 模块中富集最强的是 motif2，因为其中一半基因其实属于 TF2；由于 TF1 自身的 motif 也富集，最终只保留了它自己的靶基因。TF7 模块同样强烈富集 motif3，但该 motif 不注释给 TF7，整个模块被丢弃。<strong>剪枝依靠的是”motif 与 TF 的注释对应”，而不只是”有 motif 富集”。</strong></p>
+<div class="warning">
+<p><strong>motif 证据的边界：</strong> 这个模拟假定每个 TF 有唯一的 motif，真实情况并非如此。同一家族的 TF（如 GATA 家族、ETS 家族）共享近乎相同的 motif，剪枝无法区分它们；motif 只说明”可以结合”，不说明在该细胞类型中染色质开放或确实结合。后者需要 ATAC-seq 或 ChIP-seq 证据（参见专题 7.4）。</p>
+</div>
+</section>
+<section id="第三步手算-aucell" class="level3" data-number="41.2.3">
+<h3 data-number="41.2.3" class="anchored" data-anchor-id="第三步手算-aucell"><span class="header-section-number">41.2.3</span> 第三步：手算 AUCell</h3>
+<p>AUCell 对每个细胞独立打分。把一个细胞的基因按表达从高到低排名，问 Regulon 的基因是否集中在最前面。下面的细胞有 10 个基因，Regulon 为 {G1, G3, G8}，只看排名小于 5 的位置。</p>
+<div id="tbl-aucell-hand" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-aucell-hand-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表&nbsp;6: AUCell 恢复曲线的手工计算
+</figcaption>
+<div aria-describedby="tbl-aucell-hand-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>排名位置</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>基因</td>
+<td>G1</td>
+<td>G2</td>
+<td>G3</td>
+<td>G4</td>
+</tr>
+<tr class="even">
+<td>是否属于 Regulon</td>
+<td>是</td>
+<td>否</td>
+<td>是</td>
+<td>否</td>
+</tr>
+<tr class="odd">
+<td>累计命中</td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td>最理想的累计命中</td>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>实际曲线的面积为 <span class="math inline">\(1+1+2+2=6\)</span>，理想曲线的面积为 <span class="math inline">\(1+2+3+3=9\)</span>，因此 <span class="math inline">\(\mathrm{AUC}=6/9=0.667\)</span>。用软件包核对：</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(AUCell)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>cell <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">G1 =</span> <span class="dv">9</span>, <span class="at">G2 =</span> <span class="dv">7</span>, <span class="at">G3 =</span> <span class="dv">6</span>, <span class="at">G4 =</span> <span class="dv">5</span>, <span class="at">G5 =</span> <span class="dv">4</span>, <span class="at">G6 =</span> <span class="dv">3</span>, <span class="at">G7 =</span> <span class="dv">2</span>, <span class="at">G8 =</span> <span class="dv">1</span>, <span class="at">G9 =</span> <span class="fl">0.5</span>, <span class="at">G10 =</span> <span class="fl">0.2</span>)</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>toy_expr <span class="ot">&lt;-</span> <span class="fu">as</span>(<span class="fu">cbind</span>(<span class="at">cell_1 =</span> cell, <span class="at">cell_2 =</span> <span class="fu">rev</span>(cell)), <span class="st">"dgCMatrix"</span>)</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(toy_expr) <span class="ot">&lt;-</span> <span class="fu">names</span>(cell)</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>toy_rank <span class="ot">&lt;-</span> <span class="fu">AUCell_buildRankings</span>(toy_expr, <span class="at">plotStats =</span> <span class="cn">FALSE</span>, <span class="at">verbose =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="fu">getAUC</span>(<span class="fu">AUCell_calcAUC</span>(<span class="fu">list</span>(<span class="at">regulon =</span> <span class="fu">c</span>(<span class="st">"G1"</span>, <span class="st">"G3"</span>, <span class="st">"G8"</span>)), toy_rank,</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>                      <span class="at">aucMaxRank =</span> <span class="dv">5</span>, <span class="at">verbose =</span> <span class="cn">FALSE</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>cell_1</code> 得到 0.667，与手算一致；表达顺序颠倒的 <code>cell_2</code> 得到 0.222。AUCell 只使用细胞内部的排名，所以不受表达量整体缩放的影响；但若批次使部分基因系统性偏移，排名仍会改变。</p>
+<p><code>aucMaxRank</code> 是最容易误设的参数。10x 数据中每个细胞通常只检出几百到一两千个基因，其余全为 0。若 <code>aucMaxRank</code> 超过检出基因数，后面的名次由并列的 0 随机决定，分数就混入了噪声。<strong>应把它设在多数细胞的检出基因数以下。</strong></p>
+</section>
+</section>
+<section id="regulon-活性为什么比-tf-的-mrna-更可靠" class="level2" data-number="41.3">
+<h2 data-number="41.3" class="anchored" data-anchor-id="regulon-活性为什么比-tf-的-mrna-更可靠"><span class="header-section-number">41.3</span> Regulon 活性为什么比 TF 的 mRNA 更可靠</h2>
+<p>常见的解释有两条：TF 常受翻译后调控，mRNA 未必反映活性；AUCell 汇总一组基因，对漏检（dropout）更稳健。第二条可以直接检验。模拟 1,000 个细胞，其中一半的某个 TF 处于激活状态：TF 自身的 mRNA 与约 40 个靶基因都升高 3 倍。随后逐步降低测序深度，比较两种读数区分激活与未激活细胞的能力（AUROC，0.5 为随机）。</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>active <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="cn">TRUE</span>, <span class="cn">FALSE</span>), <span class="at">each =</span> <span class="dv">500</span>)</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>base <span class="ot">&lt;-</span> <span class="fu">exp</span>(<span class="fu">rnorm</span>(<span class="dv">3000</span>, <span class="sc">-</span><span class="fl">0.5</span>, <span class="fl">1.2</span>))</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>tg <span class="ot">&lt;-</span> <span class="fu">setdiff</span>(<span class="fu">sample</span>(<span class="fu">which</span>(base <span class="sc">&gt;</span> <span class="fl">0.3</span> <span class="sc">&amp;</span> base <span class="sc">&lt;</span> <span class="dv">2</span>), <span class="dv">40</span>), <span class="dv">1</span>)</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>M_reg <span class="ot">&lt;-</span> <span class="fu">matrix</span>(base, <span class="dv">3000</span>, <span class="dv">1000</span>)</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>M_reg[tg, active] <span class="ot">&lt;-</span> <span class="dv">3</span> <span class="sc">*</span> M_reg[tg, active]</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>M_reg[<span class="dv">1</span>, ] <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(active, <span class="fl">1.5</span>, <span class="fl">0.5</span>)                    <span class="co"># gene 1 is the TF</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>auroc <span class="ot">&lt;-</span> <span class="cf">function</span>(s, y) {</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>    (<span class="fu">sum</span>(<span class="fu">rank</span>(s)[y]) <span class="sc">-</span> <span class="fu">sum</span>(y) <span class="sc">*</span> (<span class="fu">sum</span>(y) <span class="sc">+</span> <span class="dv">1</span>) <span class="sc">/</span> <span class="dv">2</span>) <span class="sc">/</span> (<span class="fu">sum</span>(y) <span class="sc">*</span> <span class="fu">sum</span>(<span class="sc">!</span>y))</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>robust <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="fl">0.3</span>, <span class="fl">0.1</span>, <span class="fl">0.03</span>), <span class="cf">function</span>(d) {</span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>    K <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rpois</span>(<span class="fu">length</span>(M_reg), M_reg <span class="sc">*</span> d), <span class="dv">3000</span>,</span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>                <span class="at">dimnames =</span> <span class="fu">list</span>(<span class="fu">paste0</span>(<span class="st">"g"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">3000</span>), <span class="fu">paste0</span>(<span class="st">"c"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">1000</span>)))</span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>    detected <span class="ot">&lt;-</span> <span class="fu">colSums</span>(K <span class="sc">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a>    rk <span class="ot">&lt;-</span> <span class="fu">AUCell_buildRankings</span>(<span class="fu">as</span>(K, <span class="st">"dgCMatrix"</span>), <span class="at">plotStats =</span> <span class="cn">FALSE</span>, <span class="at">verbose =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a>    auc <span class="ot">&lt;-</span> <span class="fu">getAUC</span>(<span class="fu">AUCell_calcAUC</span>(<span class="fu">list</span>(<span class="at">r =</span> <span class="fu">paste0</span>(<span class="st">"g"</span>, tg)), rk, <span class="at">verbose =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a>                                 <span class="at">aucMaxRank =</span> <span class="fu">min</span>(<span class="dv">150</span>, <span class="fu">floor</span>(<span class="fu">quantile</span>(detected, <span class="fl">0.05</span>)))))</span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a>    <span class="fu">c</span>(<span class="at">median_UMI =</span> <span class="fu">median</span>(<span class="fu">colSums</span>(K)), <span class="at">TF_detected =</span> <span class="fu">mean</span>(K[<span class="dv">1</span>, active] <span class="sc">&gt;</span> <span class="dv">0</span>),</span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a>      <span class="at">AUROC_TF =</span> <span class="fu">auroc</span>(K[<span class="dv">1</span>, ] <span class="sc">/</span> <span class="fu">colSums</span>(K), active), <span class="at">AUROC_regulon =</span> <span class="fu">auroc</span>(auc[<span class="dv">1</span>, ], active))</span>
+<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">t</span>(robust), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tbl-regulon-robust" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-regulon-robust-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表&nbsp;7: 测序深度对两种读数的影响（模拟数据）
+</figcaption>
+<div aria-describedby="tbl-regulon-robust-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>每细胞 UMI 中位数</th>
+<th>激活细胞中 TF mRNA 检出率</th>
+<th>TF mRNA 的 AUROC</th>
+<th>Regulon 活性的 AUROC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>3,604</td>
+<td>78.4 %</td>
+<td>0.721</td>
+<td>0.998</td>
+</tr>
+<tr class="even">
+<td>1,082</td>
+<td>36.6 %</td>
+<td>0.616</td>
+<td>0.978</td>
+</tr>
+<tr class="odd">
+<td>360</td>
+<td>12.2 %</td>
+<td>0.540</td>
+<td>0.911</td>
+</tr>
+<tr class="even">
+<td>108</td>
+<td>3.6 %</td>
+<td>0.515</td>
+<td>0.813</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>UMI 降到 360 时，TF mRNA 已接近随机猜测，Regulon 活性仍有 0.911。单个低丰度基因漏检后没有任何补救，而约 40 个靶基因只要有一部分被检出，排名仍会整体靠前。前提是靶基因集基本正确；若 Regulon 混入大量错误靶基因，这一优势会随之减弱。</p>
+</section>
+<section id="真实数据一pbmc-3k-的共表达模块" class="level2" data-number="41.4">
+<h2 data-number="41.4" class="anchored" data-anchor-id="真实数据一pbmc-3k-的共表达模块"><span class="header-section-number">41.4</span> 真实数据一：PBMC 3k 的共表达模块</h2>
+<p>完整的 Regulon 需要 cisTarget 数据库（见下文 pySCENIC 一节）。这里只运行第一步与第三步，因此得到的是<strong>共表达模块</strong>，不能称为 Regulon。靶基因先按检出率过滤：只保留至少在 5 % 细胞中检出的高变基因。</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>counts_pbmc <span class="ot">&lt;-</span> <span class="fu">LayerData</span>(pbmc, <span class="at">assay =</span> <span class="st">"RNA"</span>, <span class="at">layer =</span> <span class="st">"counts"</span>)</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>tf_use <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"SPI1"</span>, <span class="st">"CEBPD"</span>, <span class="st">"TBX21"</span>, <span class="st">"EOMES"</span>, <span class="st">"TCF7"</span>, <span class="st">"LEF1"</span>, <span class="st">"IRF8"</span>)</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>hvg <span class="ot">&lt;-</span> <span class="fu">setdiff</span>(<span class="fu">VariableFeatures</span>(pbmc), tf_use)</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>tg_use <span class="ot">&lt;-</span> hvg[Matrix<span class="sc">::</span><span class="fu">rowMeans</span>(counts_pbmc[hvg, ] <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="sc">&gt;=</span> <span class="fl">0.05</span>]</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(tg_use)</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>W_pbmc <span class="ot">&lt;-</span> <span class="fu">GENIE3</span>(<span class="fu">as.matrix</span>(expr_log[<span class="fu">c</span>(tf_use, tg_use), ]), <span class="at">regulators =</span> tf_use,</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>                 <span class="at">targets =</span> tg_use, <span class="at">nTrees =</span> <span class="dv">200</span>)</span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>mod_pbmc <span class="ot">&lt;-</span> <span class="fu">apply</span>(W_pbmc[tf_use, ], <span class="dv">1</span>, <span class="cf">function</span>(w) <span class="fu">names</span>(<span class="fu">sort</span>(w, <span class="at">decreasing =</span> <span class="cn">TRUE</span>))[<span class="dv">1</span><span class="sc">:</span><span class="dv">30</span>],</span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>                  <span class="at">simplify =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a><span class="fu">t</span>(<span class="fu">sapply</span>(mod_pbmc, head, <span class="dv">8</span>))</span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>rank_pbmc <span class="ot">&lt;-</span> <span class="fu">AUCell_buildRankings</span>(counts_pbmc, <span class="at">plotStats =</span> <span class="cn">FALSE</span>, <span class="at">verbose =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>max_rank_pbmc <span class="ot">&lt;-</span> <span class="fu">floor</span>(<span class="fu">quantile</span>(Matrix<span class="sc">::</span><span class="fu">colSums</span>(counts_pbmc <span class="sc">&gt;</span> <span class="dv">0</span>), <span class="fl">0.05</span>))</span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>auc_pbmc <span class="ot">&lt;-</span> <span class="fu">getAUC</span>(<span class="fu">AUCell_calcAUC</span>(mod_pbmc, rank_pbmc, <span class="at">aucMaxRank =</span> max_rank_pbmc, <span class="at">verbose =</span> <span class="cn">FALSE</span>))</span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">t</span>(<span class="fu">apply</span>(auc_pbmc, <span class="dv">1</span>, tapply, ct, mean)), <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>过滤后剩 1,044 个靶基因。单核细胞与淋巴细胞的模块符合已知生物学。CEBPD 模块以 S100A8、CD14 和 S100A12 居前，在 CD14+ 单核细胞中活性最高（0.39）。SPI1 模块包括 LST1 与 AIF1，在 FCGR3A+ 单核细胞中最高（0.57）。TBX21 模块包括 GZMH、GZMB 和 PRF1，在 NK 细胞中为 0.35，在 CD8+ T 细胞中为 0.16。IRF8 模块则同时在 B 细胞（0.36）与 DC（0.31）中活跃。</p>
+<p>TCF7 与 LEF1 的结果需要谨慎对待。两者是初始 T 细胞的经典调控因子，其模块在 CD4+ T 细胞中的活性确实最高，但绝对值只有 0.02，靶基因也多为低丰度基因，权重排序不稳定。若跳过检出率过滤，直接使用变异度排名前 1,000 的高变基因，TCF7 模块的首位会变成血小板基因 ITGB3：只在极少数细胞中检出的基因，很容易与任意 TF 偶然共现。pySCENIC 的标准流程同样要求先过滤低检出基因。</p>
+<section id="用-rss-量化细胞类型特异性" class="level3" data-number="41.4.1">
+<h3 data-number="41.4.1" class="anchored" data-anchor-id="用-rss-量化细胞类型特异性"><span class="header-section-number">41.4.1</span> 用 RSS 量化细胞类型特异性</h3>
+<p>均值高不等于特异。SCENIC 的调控子特异性得分（Regulon Specificity Score, RSS）比较两个分布：活性在各细胞间的分布 <span class="math inline">\(p\)</span>，与”只在目标类型中均匀分布”的理想分布 <span class="math inline">\(q\)</span>，以 Jensen–Shannon 散度计算 <span class="math inline">\(\mathrm{RSS}=1-\sqrt{\mathrm{JSD}(p,q)}\)</span>。</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>H <span class="ot">&lt;-</span> <span class="cf">function</span>(p) <span class="sc">-</span><span class="fu">sum</span>(p[p <span class="sc">&gt;</span> <span class="dv">0</span>] <span class="sc">*</span> <span class="fu">log2</span>(p[p <span class="sc">&gt;</span> <span class="dv">0</span>]))</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>rss <span class="ot">&lt;-</span> <span class="cf">function</span>(a, is_type) {</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>    p <span class="ot">&lt;-</span> a <span class="sc">/</span> <span class="fu">sum</span>(a)</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>    q <span class="ot">&lt;-</span> is_type <span class="sc">/</span> <span class="fu">sum</span>(is_type)</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>    <span class="dv">1</span> <span class="sc">-</span> <span class="fu">sqrt</span>(<span class="fu">H</span>((p <span class="sc">+</span> q) <span class="sc">/</span> <span class="dv">2</span>) <span class="sc">-</span> (<span class="fu">H</span>(p) <span class="sc">+</span> <span class="fu">H</span>(q)) <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>in_type <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>)</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">specific =</span> <span class="fu">rss</span>(<span class="fu">c</span>(<span class="fl">0.40</span>, <span class="fl">0.50</span>, <span class="fl">0.45</span>, <span class="fl">0.02</span>, <span class="fl">0.00</span>, <span class="fl">0.01</span>), in_type),</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>        <span class="at">broad    =</span> <span class="fu">rss</span>(<span class="fu">c</span>(<span class="fl">0.40</span>, <span class="fl">0.50</span>, <span class="fl">0.45</span>, <span class="fl">0.40</span>, <span class="fl">0.42</span>, <span class="fl">0.50</span>), in_type),</span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>        <span class="at">one_cell =</span> <span class="fu">rss</span>(<span class="fu">c</span>(<span class="fl">0.50</span>, <span class="fl">0.00</span>, <span class="fl">0.00</span>, <span class="fl">0.02</span>, <span class="fl">0.00</span>, <span class="fl">0.01</span>), in_type)), <span class="dv">3</span>)</span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">sapply</span>(<span class="fu">levels</span>(ct), <span class="cf">function</span>(k) <span class="fu">apply</span>(auc_pbmc, <span class="dv">1</span>, rss, <span class="at">is_type =</span> ct <span class="sc">==</span> k)), <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>三个六细胞的例子说明了它的性质。只在目标类型中活跃的模块得 0.889；所有细胞都活跃的模块在目标类型中均值相同，只得 0.445；只有一个目标细胞活跃的模块得 0.314，因为 RSS 同时要求特异与普遍。</p>
+</section>
+</section>
+<section id="真实数据二一个-cellchat-看不见的信号" class="level2" data-number="41.5">
+<h2 data-number="41.5" class="anchored" data-anchor-id="真实数据二一个-cellchat-看不见的信号"><span class="header-section-number">41.5</span> 真实数据二：一个 CellChat 看不见的信号</h2>
+<p>现在把通讯与调控两部分连接起来。Kang18 中，8 名供体的 PBMC 各分为两份，一份加入<strong>外源重组 IFN-β</strong>。细胞确实收到了强烈的 I 型干扰素信号。配体-受体分析能发现它吗？</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">suppressPackageStartupMessages</span>({</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">library</span>(muscData)</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">library</span>(SingleCellExperiment)</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>sce <span class="ot">&lt;-</span> <span class="fu">Kang18_8vs8</span>()</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>sce <span class="ot">&lt;-</span> sce[, sce<span class="sc">$</span>multiplets <span class="sc">==</span> <span class="st">"singlet"</span> <span class="sc">&amp;</span> <span class="sc">!</span><span class="fu">is.na</span>(sce<span class="sc">$</span>cell)]</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>kang <span class="ot">&lt;-</span> <span class="fu">counts</span>(sce)</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>kang <span class="ot">&lt;-</span> kang[Matrix<span class="sc">::</span><span class="fu">rowSums</span>(kang <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="sc">&gt;=</span> <span class="dv">10</span>, ]</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(kang)</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>show_genes <span class="ot">&lt;-</span> <span class="fu">intersect</span>(<span class="fu">c</span>(<span class="st">"IFNB1"</span>, <span class="st">"IFNA1"</span>, <span class="st">"IFNA2"</span>, <span class="st">"IFNAR1"</span>, <span class="st">"IFNAR2"</span>, <span class="st">"STAT1"</span>, <span class="st">"IRF7"</span>), <span class="fu">rownames</span>(kang))</span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> <span class="fu">t</span>(<span class="fu">sapply</span>(show_genes, <span class="cf">function</span>(g) <span class="fu">tapply</span>(kang[g, ] <span class="sc">&gt;</span> <span class="dv">0</span>, sce<span class="sc">$</span>stim, mean))), <span class="dv">2</span>)</span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>isg <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"ISG15"</span>, <span class="st">"IFI6"</span>, <span class="st">"IFIT1"</span>, <span class="st">"IFIT2"</span>, <span class="st">"IFIT3"</span>, <span class="st">"MX1"</span>, <span class="st">"MX2"</span>, <span class="st">"OAS1"</span>, <span class="st">"OAS2"</span>,</span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>         <span class="st">"ISG20"</span>, <span class="st">"LY6E"</span>, <span class="st">"IFI44L"</span>, <span class="st">"RSAD2"</span>, <span class="st">"IFI35"</span>, <span class="st">"BST2"</span>)</span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a>rank_kang <span class="ot">&lt;-</span> <span class="fu">AUCell_buildRankings</span>(kang, <span class="at">plotStats =</span> <span class="cn">FALSE</span>, <span class="at">verbose =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a>max_rank_kang <span class="ot">&lt;-</span> <span class="fu">floor</span>(<span class="fu">quantile</span>(Matrix<span class="sc">::</span><span class="fu">colSums</span>(kang <span class="sc">&gt;</span> <span class="dv">0</span>), <span class="fl">0.05</span>))</span>
+<span id="cb21-18"><a href="#cb21-18" aria-hidden="true" tabindex="-1"></a>isg_auc <span class="ot">&lt;-</span> <span class="fu">getAUC</span>(<span class="fu">AUCell_calcAUC</span>(<span class="fu">list</span>(<span class="at">ISG =</span> isg), rank_kang,</span>
+<span id="cb21-19"><a href="#cb21-19" aria-hidden="true" tabindex="-1"></a>                                 <span class="at">aucMaxRank =</span> max_rank_kang, <span class="at">verbose =</span> <span class="cn">FALSE</span>))[<span class="st">"ISG"</span>, ]</span>
+<span id="cb21-20"><a href="#cb21-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-21"><a href="#cb21-21" aria-hidden="true" tabindex="-1"></a><span class="co"># Average per donor first: the donor is the replicate</span></span>
+<span id="cb21-22"><a href="#cb21-22" aria-hidden="true" tabindex="-1"></a>donor_mean <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(isg_auc, <span class="fu">list</span>(<span class="at">donor =</span> sce<span class="sc">$</span>ind, <span class="at">stim =</span> sce<span class="sc">$</span>stim, <span class="at">cell =</span> sce<span class="sc">$</span>cell), mean)</span>
+<span id="cb21-23"><a href="#cb21-23" aria-hidden="true" tabindex="-1"></a>paired <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="fu">c</span>(<span class="st">"CD4 T cells"</span>, <span class="st">"CD14+ Monocytes"</span>, <span class="st">"B cells"</span>, <span class="st">"NK cells"</span>), <span class="cf">function</span>(k) {</span>
+<span id="cb21-24"><a href="#cb21-24" aria-hidden="true" tabindex="-1"></a>    d <span class="ot">&lt;-</span> donor_mean[donor_mean<span class="sc">$</span>cell <span class="sc">==</span> k, ]</span>
+<span id="cb21-25"><a href="#cb21-25" aria-hidden="true" tabindex="-1"></a>    d <span class="ot">&lt;-</span> d[<span class="fu">order</span>(d<span class="sc">$</span>donor), ]</span>
+<span id="cb21-26"><a href="#cb21-26" aria-hidden="true" tabindex="-1"></a>    ctrl <span class="ot">&lt;-</span> d<span class="sc">$</span>x[d<span class="sc">$</span>stim <span class="sc">==</span> <span class="st">"ctrl"</span>]</span>
+<span id="cb21-27"><a href="#cb21-27" aria-hidden="true" tabindex="-1"></a>    stim <span class="ot">&lt;-</span> d<span class="sc">$</span>x[d<span class="sc">$</span>stim <span class="sc">==</span> <span class="st">"stim"</span>]</span>
+<span id="cb21-28"><a href="#cb21-28" aria-hidden="true" tabindex="-1"></a>    <span class="fu">c</span>(<span class="at">ctrl =</span> <span class="fu">mean</span>(ctrl), <span class="at">stim =</span> <span class="fu">mean</span>(stim), <span class="at">smallest_change =</span> <span class="fu">min</span>(stim <span class="sc">-</span> ctrl),</span>
+<span id="cb21-29"><a href="#cb21-29" aria-hidden="true" tabindex="-1"></a>      <span class="at">p =</span> <span class="fu">t.test</span>(stim, ctrl, <span class="at">paired =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>p.value)</span>
+<span id="cb21-30"><a href="#cb21-30" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb21-31"><a href="#cb21-31" aria-hidden="true" tabindex="-1"></a><span class="fu">signif</span>(<span class="fu">t</span>(paired), <span class="dv">3</span>)</span>
+<span id="cb21-32"><a href="#cb21-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-33"><a href="#cb21-33" aria-hidden="true" tabindex="-1"></a>is_cd4 <span class="ot">&lt;-</span> sce<span class="sc">$</span>cell <span class="sc">==</span> <span class="st">"CD4 T cells"</span></span>
+<span id="cb21-34"><a href="#cb21-34" aria-hidden="true" tabindex="-1"></a>stimulated <span class="ot">&lt;-</span> sce<span class="sc">$</span>stim[is_cd4] <span class="sc">==</span> <span class="st">"stim"</span></span>
+<span id="cb21-35"><a href="#cb21-35" aria-hidden="true" tabindex="-1"></a>lib_cd4 <span class="ot">&lt;-</span> Matrix<span class="sc">::</span><span class="fu">colSums</span>(kang)[is_cd4]</span>
+<span id="cb21-36"><a href="#cb21-36" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">ISG_activity =</span> <span class="fu">auroc</span>(isg_auc[is_cd4], stimulated),</span>
+<span id="cb21-37"><a href="#cb21-37" aria-hidden="true" tabindex="-1"></a>        <span class="at">STAT1_mRNA =</span> <span class="fu">auroc</span>(kang[<span class="st">"STAT1"</span>, is_cd4] <span class="sc">/</span> lib_cd4, stimulated),</span>
+<span id="cb21-38"><a href="#cb21-38" aria-hidden="true" tabindex="-1"></a>        <span class="at">IRF7_mRNA =</span> <span class="fu">auroc</span>(kang[<span class="st">"IRF7"</span>, is_cd4] <span class="sc">/</span> lib_cd4, stimulated)), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>没有任何内源配体可供 CellChat 使用：IFNB1 在对照组中检出率为 0，在刺激组中为 0.11 %，IFNA1 与 IFNA2 因检出细胞不足 10 个而被过滤。受体 IFNAR1 与 IFNAR2 的检出率只有 3 %–7 %，刺激后还略有下降。按三均值计算，这条通路的强度必然为 0。</p>
+<p>下游响应却极为明显。以 15 个经典干扰素刺激基因（ISG）计算 AUCell 活性，CD4+ T 细胞由 0.022 升到 0.358，CD14+ 单核细胞由 0.032 升到 0.626。四种细胞类型中，8 名供体全部升高，配对检验的 <span class="math inline">\(P\)</span> 均小于 <span class="math inline">\(10^{-8}\)</span>（<a href="#fig-kang-isg" class="quarto-xref">图&nbsp;<span>4</span></a>）。这里先对每名供体求平均再检验，遵循专题 7.1 的重复单位原则。在单个 CD4+ T 细胞水平，ISG 活性区分刺激与对照的 AUROC 为 0.996，STAT1 与 IRF7 的 mRNA 只有 0.667 与 0.738，与上一节模拟的结论一致。需要说明，ISG 基因集是依据已知的干扰素生物学选定的，相当于一个人工整理的 STAT/IRF 靶基因集，并非由 SCENIC 从头推断。</p>
+<div id="fig-kang-isg" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-kang-isg-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/fig-kang-isg.png" class="img-fluid figure-img" style="width:95.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-kang-isg-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+图&nbsp;4: 外源 IFN-β 处理前后的 ISG 活性（Kang18）。每条线连接同一供体的对照与刺激样本，纵轴为该供体该类型细胞的平均 AUCell 活性。8 名供体在四种细胞类型中全部升高。
+</figcaption>
+</figure>
+</div>
+<p>这一对比说明了两类方法的分工。配体-受体分析只能发现<strong>由数据中的细胞自己表达</strong>的信号，外源药物、血清因子、远端器官分泌的激素以及未被捕获的细胞类型都在其视野之外。下游基因集活性则直接反映细胞是否作出了响应，却不能说明信号来自哪里。</p>
 <div class="tip">
-<p><strong>通讯与调控的整合解读：</strong> CellChat 给出”细胞收到了什么外部信号输入”，SCENIC 给出”细胞内哪些转录因子被激活、调控了哪些靶基因”。将二者串联，可以构建机制性假设：例如，若 CellChat 显示某细胞群强烈接收 IFN 信号，而 SCENIC 显示该群 STAT1/IRF 家族 Regulon 高活性，则二者共同支持”IFN 信号经 JAK-STAT 通路激活 IRF 转录程序”的调控链条。这类跨层次整合是高质量单细胞机制研究的标志。</p>
+<p><strong>如何组合两类证据：</strong> 先用 Regulon 或通路活性确认接收细胞确有响应，再用配体-受体分析寻找可能的发送者。“受体表达 + 下游激活 + 找到内源配体”支持细胞间通讯的假设；“下游激活但没有内源配体”提示外源信号或未采样的细胞；“配体与受体都表达但下游无响应”则提示通路未激活，不应据此声称发生了通讯。</p>
 </div>
+</section>
+<section id="pyscenic-实操" class="level2" data-number="41.6">
+<h2 data-number="41.6" class="anchored" data-anchor-id="pyscenic-实操"><span class="header-section-number">41.6</span> pySCENIC 实操</h2>
+<p>由于共表达步骤计算量大，大规模数据推荐使用 Python 实现 pySCENIC。它用 GRNBoost2 替代 GENIE3：GENIE3 为每个靶基因训练一片随机森林，GRNBoost2 则训练浅层的梯度提升树，并在袋外误差不再改善时提前停止，速度因此大幅提高（Van de Sande et al., 2020）。</p>
+<div class="note">
+<p><strong>示意代码：</strong> 以下流程需要三类外部文件：TF 列表、cisTarget motif 排名数据库（<code>.feather</code>，单个文件数百 MB 至 1 GB 以上）与 motif 注释表（<code>.tbl</code>），均从 SCENIC 官方资源下载。教材环境未下载这些文件，因此不报告运行结果。数据库版本必须与注释表版本匹配。pySCENIC 对 Python 与 NumPy 版本要求较旧，建议使用独立环境或官方容器。</p>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 1: GRNBoost2 co-expression network</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pyscenic</span> grn pbmc3k.loom allTFs_hg38.txt <span class="at">-o</span> adj.tsv <span class="at">--num_workers</span> 4 <span class="at">--seed</span> 2026</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 2: prune modules by motif enrichment (NES threshold 3 by default)</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a><span class="ex">pyscenic</span> ctx adj.tsv <span class="dt">\</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>    hg38_10kbp_up_10kbp_down_full_tx_v10_clust.genes_vs_motifs.rankings.feather <span class="dt">\</span></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">--annotations_fname</span> motifs-v10nr_clust-nr.hgnc-m0.001-o0.0.tbl <span class="dt">\</span></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">--expression_mtx_fname</span> pbmc3k.loom <span class="dt">\</span></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">--output</span> regulons.csv <span class="at">--num_workers</span> 4</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 3: score regulon activity per cell</span></span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a><span class="ex">pyscenic</span> aucell pbmc3k.loom regulons.csv <span class="at">--output</span> pbmc3k_scenic.loom <span class="at">--num_workers</span> 4</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> loompy <span class="im">as</span> lp</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> lp.<span class="ex">connect</span>(<span class="st">"pbmc3k_scenic.loom"</span>, mode<span class="op">=</span><span class="st">"r"</span>, validate<span class="op">=</span><span class="va">False</span>) <span class="im">as</span> ds:</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>    auc_mtx <span class="op">=</span> pd.DataFrame(ds.ca.RegulonsAUC, index<span class="op">=</span>ds.ca.CellID)</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a><span class="co"># cell_type.csv: barcode and label exported from the annotated Seurat object</span></span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>labels <span class="op">=</span> pd.read_csv(<span class="st">"cell_type.csv"</span>, index_col<span class="op">=</span><span class="dv">0</span>)[<span class="st">"cell_type"</span>]</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>by_type <span class="op">=</span> auc_mtx.groupby(labels.reindex(auc_mtx.index)).mean()</span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Show the most variable regulons, scaled across cell types</span></span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>top <span class="op">=</span> by_type.std().nlargest(<span class="dv">30</span>).index</span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a>sns.clustermap(by_type[top].T, z_score<span class="op">=</span><span class="dv">0</span>, cmap<span class="op">=</span><span class="st">"RdBu_r"</span>, center<span class="op">=</span><span class="dv">0</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>三条命令与前面的三个模拟步骤一一对应。GRNBoost2 带有随机性，边缘的靶基因会随种子变化；正式分析应更换种子重复运行多次，只保留在多数运行中出现的 Regulon 与靶基因。</p>
 <hr>
 </section>
 </section>
 <section id="方法总结与衔接说明" class="level1" data-number="42">
 <h1 data-number="42"><span class="header-section-number">42</span> 方法总结与衔接说明</h1>
-<p>本专题从两个互补的视角刻画了细胞的调控逻辑：CellChat 推断细胞间的配体-受体通讯，SCENIC 推断细胞内的转录因子调控网络。两类方法都建立在专题 7.1 整合、注释的图谱之上，且都属于<strong>计算预测</strong>——其结论是待验证的假设，而非已证实的事实。下一专题（7.4）将转向单细胞多组学，通过在同一细胞中直接测量蛋白质（CITE-seq）或染色质可及性（10x Multiome），为这些调控推断提供正交的实验证据。</p>
+<p>本专题从两个互补的视角刻画了细胞的调控逻辑，并把核心算法逐一拆开。CellChat 的”通讯概率”是配体与受体平均表达乘积的饱和函数，置换检验衡量它对细胞类型的特异性；CellPhoneDB 改用算术平均，NicheNet 则加入下游响应。SCENIC 先用共表达提出候选，再用 motif 剪除间接关系，最后用 AUCell 在单细胞水平读出活性。</p>
+<p>两个真实案例划定了解释的边界：CD4 mRNA 的低检出率让 MHC-II 信号指向了错误的接收者，外源 IFN-β 则完全不在配体-受体分析的视野之内。两类方法的输出都是待验证的假设。下一专题（7.4）将转向单细胞多组学，通过在同一细胞中直接测量蛋白质（CITE-seq）或染色质可及性（10x Multiome），补上本专题缺失的两类证据：受体蛋白是否存在，以及调控区是否开放。</p>
 <hr>
 </section>
 <section id="课后自测-post-lesson-quiz" class="level1" data-number="43">
 <h1 data-number="43"><span class="header-section-number">43</span> 课后自测 (Post-Lesson Quiz)</h1>
 <ol type="1">
-<li><p>细胞通讯分析的基本推断逻辑是什么？这一推断建立在哪个关于 mRNA 表达的简化假设上？该假设有何局限？</p></li>
-<li><p>CellChat 在处理多亚单位受体复合体时为何取各亚单位表达的几何均值？这一处理保证了什么生物学约束？</p></li>
-<li><p>CellChat 中心性分析中的 outdegree 与 indegree 分别代表什么？如何据此判断一个细胞类型是信号的发送者还是接收者？</p></li>
-<li><p>SCENIC 三步框架分别是什么？每一步的输入与输出是什么？为什么说第二步（motif 富集）是 SCENIC 区别于纯共表达方法的关键？</p></li>
-<li><p>什么是 Regulon（调控子）？为什么 Regulon 的 AUCell 活性比单个转录因子的 mRNA 表达量更能反映其调控功能？</p></li>
-<li><p>pySCENIC 相比原始 R 版 SCENIC 在共表达步骤上做了什么改进？为什么大规模数据推荐使用 pySCENIC？</p></li>
-<li><p>为什么说 CellChat 与 SCENIC 的所有输出都属于”计算预测”而非”已证实的相互作用”？应如何对待关键结论？</p></li>
-<li><p>某细胞群在 CellChat 中强烈接收 IFN 信号，同时在 SCENIC 中 STAT1/IRF 家族 Regulon 高活性。请说明如何整合这两个结果构建一个机制性假设，并指出验证该假设的实验方向。</p></li>
+<li><p>细胞通讯分析的基本推断逻辑是什么？从”配体与受体的 mRNA 同时存在”到”信号确实传递”，中间还缺少哪些环节的证据？</p></li>
+<li><p>写出三均值（trimean）的公式。某配体只在 20 % 的 T 细胞中高表达，它的三均值是多少？应如何调整 CellChat 的参数来检测这类信号？</p></li>
+<li><p>某内皮细胞群的 IL6ST 平均表达为 0.501，IL6R 为 0。分别用算术均值与几何均值计算复合体受体的表达，并说明 CellChat 为什么选择后者。</p></li>
+<li><p>已知 <span class="math inline">\(L=0.497\)</span>、<span class="math inline">\(R=0.368\)</span>、<span class="math inline">\(K_h=0.5\)</span>、<span class="math inline">\(n=1\)</span>，计算 CellChat 的通讯概率。这个数值能否解释为”通讯发生的概率”？</p></li>
+<li><p>模拟中 MDK–NCL 的通讯强度最高，为什么不显著？这说明置换检验的零假设是什么？</p></li>
+<li><p>配体与受体的差异始终只有 10 %，为什么每群细胞数从 50 增至 1,000 后，显著比例由 30 % 升到 100 %？比较两个条件的通讯强度时应如何设计检验？</p></li>
+<li><p>CellPhoneDB 的算术平均打分在”配体极高、受体几乎不表达”时会出现什么问题？它用什么规则弥补？CellChat 为什么没有同样的问题？</p></li>
+<li><p>在 PBMC 3k 中，CellChat 为什么把 MHC-II 信号指向 DC 与 FCGR3A+ 单核细胞，而不是 CD4+ T 细胞？应如何发现并验证这一偏差？</p></li>
+<li><p>CellChat 中的 outdegree、indegree 与流介数分别代表什么？为什么说中心性分析会”原样传递”上游的偏差？</p></li>
+<li><p>非负矩阵分解 <span class="math inline">\(V\approx WH\)</span> 中，<span class="math inline">\(W\)</span> 与 <span class="math inline">\(H\)</span> 各表示什么？模拟中的重构误差如何提示模式数为 2？</p></li>
+<li><p>NicheNet 与 CellChat 使用的证据有何不同？为什么 NicheNet 难以区分 IFN-α 与 IFN-β？</p></li>
+<li><p>SCENIC 三步框架分别是什么？每一步的输入与输出是什么？</p></li>
+<li><p>模拟网络中，TF1 的共表达模块为什么包含 TF2 的全部靶基因？增加细胞数能否消除这类错误？</p></li>
+<li><p>写出 NES 的定义。TF7 的模块强烈富集 motif3，为什么仍被整体丢弃？motif 剪枝对同一家族的转录因子有何局限？</p></li>
+<li><p>某细胞中 Regulon {G1, G3, G8} 的表达排名为 1、3、8，只看排名小于 5 的位置。计算 AUCell 的 AUC。</p></li>
+<li><p><code>aucMaxRank</code> 大于细胞的检出基因数时会出现什么问题？应依据什么设置？</p></li>
+<li><p>为什么测序深度降低时，Regulon 活性比 TF 的 mRNA 更稳健？这一优势依赖什么前提？</p></li>
+<li><p>在真实数据上只运行 GENIE3 与 AUCell，为什么只能称结果为”共表达模块”？为什么要先过滤低检出基因？</p></li>
+<li><p>Kang18 的细胞受到强烈的 IFN-β 刺激，配体-受体分析为什么检测不到？ISG 活性分析又缺少什么信息？</p></li>
+<li><p>某细胞群的配体-受体分析提示接收 TNF 信号，但 NF-κB 靶基因的活性没有升高。应如何解释？请设计一个实验检验该通讯是否发生。</p></li>
 </ol>
 <details>
 <summary>
 <strong>参考答案 (Reference Answers)</strong>
 </summary>
 <ol type="1">
-<li><p><em>基本逻辑：若细胞类型 A 高表达某配体、细胞类型 B 高表达对应受体，则推断 A→B 存在该通路的潜在通讯。它假设配体/受体的 mRNA 表达水平能代表蛋白质水平的信号交互能力。局限是 mRNA 不等于蛋白质丰度，更不等于实际发生的物理结合，因此推断给出的是”潜在可能”而非”已证实的相互作用”，需实验验证。</em></p></li>
-<li><p><em>因为功能性受体复合体需要所有必需亚单位同时表达才能工作。取几何均值使得只要任一必需亚单位表达很低，整体受体信号就被拉低，从而强制要求所有亚单位共表达，避免把缺失关键亚单位的”半个受体”误判为有功能的受体。</em></p></li>
-<li><p><em>outdegree 衡量细胞类型作为配体输出源的信号发送强度，indegree 衡量其作为受体输入端的信号接收强度。若某细胞类型 outdegree 高，则它主要是信号发送者（如分泌配体的细胞）；若 indegree 高，则主要是接收者（如高表达受体响应信号的细胞）。</em></p></li>
-<li><p><em>第一步共表达网络（GENIE3/GRNBoost2）：输入表达矩阵，输出 TF-靶基因候选权重；第二步 motif 富集（RcisTarget）：输入候选模块，输出经 motif 验证的 Regulon；第三步 AUCell：输入 Regulon 与表达矩阵，输出细胞×Regulon 活性矩阵。第二步关键是因为它引入了独立的、机制性的 motif 证据，从纯统计共表达关系中筛出更可能是真实直接调控的关系，大幅降低假阳性。</em></p></li>
-<li><p><em>Regulon 是一个转录因子及其经 motif 验证的直接靶基因集合。AUCell 活性更能反映调控功能的原因：（1）TF 常受翻译后调控，mRNA 水平未必反映蛋白活性；（2）AUCell 基于一组靶基因的协同富集，对单个基因的 dropout 噪声更鲁棒。因此”Regulon 高活性”比”TF 高表达”是更可靠的调控状态读数。</em></p></li>
-<li><p><em>pySCENIC 用更快的 GRNBoost2（基于梯度提升树）替代 GENIE3（随机森林）进行共表达推断，并与 Scanpy/AnnData 生态兼容。大规模数据推荐它是因为共表达步骤对每个基因都要训练树模型、计算量极大，GRNBoost2 在保持精度的同时显著提升了计算效率与可扩展性。</em></p></li>
-<li><p><em>因为两者都仅基于表达数据与人工整理的数据库做统计推断，没有直接测量蛋白结合或调控的物理事件；共表达、motif 富集、配体-受体表达匹配都只是间接证据。对关键结论应：用不同工具交叉验证，并通过湿实验（如共培养、邻近标记、配体阻断、ChIP/报告基因实验）确证，避免把预测当作定论。</em></p></li>
-<li><p><em>机制性假设：IFN 信号经细胞表面受体激活 JAK-STAT 通路，使 STAT1 磷酸化入核，进而激活 IRF 家族转录程序，驱动干扰素刺激基因（ISGs）表达。整合依据是 CellChat 提供”该群接收 IFN 信号输入”、SCENIC 提供”该群 STAT1/IRF Regulon 高活性”，二者在信号-转录两个层次相互印证。验证方向：用 IFN 中和抗体或 JAK 抑制剂阻断信号，观察 IRF Regulon 活性与 ISG 表达是否下降；或对 STAT1 做 ChIP-seq 验证其确实结合预测靶基因启动子。</em></p></li>
+<li><p><em>若细胞类型 A 表达配体、B 表达对应受体，则推断 A→B 存在潜在通讯。中间还缺少翻译、分泌或膜定位、空间接近、分子结合和胞内级联的证据，因此结果是潜在可能，而非已证实的相互作用。</em></p></li>
+<li><p><em><span class="math inline">\(\operatorname{TM}=(Q_1+2Q_2+Q_3)/4\)</span>。检出率低于 25 % 时三个四分位数均为 0，三均值为 0。可改用 type = “truncatedMean” 并设置较小的 trim（如 0.1），同时确认这些表达细胞不是双细胞或误分类。</em></p></li>
+<li><p><em>算术均值为 0.25，几何均值为 0。功能性受体需要全部亚基，几何均值在任一亚基缺失时归零，避免把”半个受体”误判为有功能的受体。</em></p></li>
+<li><p><em><span class="math inline">\(LR=0.183\)</span>，<span class="math inline">\(P=0.183/(0.5+0.183)=0.268\)</span>。不能。它是取值在 0 到 1 之间的强度分数，由表达乘积经饱和函数得到，没有经过实验频率的校准。</em></p></li>
+<li><p><em>所有细胞都高表达这对分子，打乱标签后群体平均几乎不变，观测值并不突出。零假设是”细胞类型标签与表达无关”，所以检验的是细胞类型特异性，而不是通讯是否存在。</em></p></li>
+<li><p><em>置换以细胞为单位，细胞越多，群体均值的抽样误差越小，微小差异也能显著；差异大小并未改变。比较条件时应对每名供体分别计算通讯强度，再以供体为重复单位检验，必要时采用配对设计。</em></p></li>
+<li><p><em>一侧的高表达可以补偿另一侧的缺失，使 Mac 到所有群体的分数都很高并且显著。CellPhoneDB 要求配体和受体的检出率都达到 10 %。CellChat 使用乘积，任一侧接近 0 时结果即接近 0。</em></p></li>
+<li><p><em>CD4 mRNA 在两类 CD4+ T 细胞中的检出率只有 6.3 % 与 15.7 %，三均值为 0；在 DC 与 FCGR3A+ 单核细胞中超过 25 %。应回查受体在各群的检出率，对照 CD3D 等标志基因排除注释错误，再用 CITE-seq 或流式细胞术测量 CD4 蛋白。</em></p></li>
+<li><p><em>outdegree 是总发送强度，indegree 是总接收强度，流介数衡量一个群体处于其他群体之间信号路径上的程度。三者都由通讯强度矩阵计算得到，若该矩阵因 CD4 漏检而指错接收者，中心性也会把错误的细胞类型标为主要接收者和中介者。</em></p></li>
+<li><p><em><span class="math inline">\(W\)</span> 表示每个细胞类型使用各模式的程度，<span class="math inline">\(H\)</span> 表示每个模式由哪些通路组成。相对误差在 <span class="math inline">\(k=1\)</span> 时为 0.620，<span class="math inline">\(k=2\)</span> 时降到 0.033，继续增加几乎不再改善，拐点位于 2。</em></p></li>
+<li><p><em>CellChat 使用配体与受体的表达；NicheNet 还使用接收细胞中下游靶基因的变化，并与先验调控网络比较。IFN-α 与 IFN-β 共用受体和下游通路，靶基因的调控潜力几乎相同，因此无法依据响应区分。</em></p></li>
+<li><p><em>第一步用 GENIE3 或 GRNBoost2，输入表达矩阵与 TF 列表，输出带权重的共表达模块；第二步用 RcisTarget，输入模块与 motif 排名库，输出有 motif 支持的 Regulon；第三步用 AUCell，输入 Regulon 与表达矩阵，输出细胞 × Regulon 活性矩阵。</em></p></li>
+<li><p><em>TF1 激活 TF2，TF2 再激活其靶基因，因此 TF1 与这些基因存在真实的间接相关。增加细胞数只会让相关估计得更准，不能消除间接关系，需要 motif、染色质或扰动证据。</em></p></li>
+<li><p><em><span class="math inline">\(\mathrm{NES}=(\mathrm{AUC}-\text{全部 motif 的均值})/\text{标准差}\)</span>。motif3 注释给 TF3 而非 TF7，TF7 自身的 motif 没有富集（NES 为 −0.77），所以模块被丢弃。同一家族的转录因子共享 motif，剪枝无法判断究竟是哪一个成员在起作用。</em></p></li>
+<li><p><em>位置 1 到 4 的累计命中为 1、1、2、2，面积为 6；理想曲线为 1、2、3、3，面积为 9。AUC 为 6/9，即 0.667。G8 排在第 8 位，不计入。</em></p></li>
+<li><p><em>超出检出基因数的名次由大量并列的 0 随机决定，分数会混入噪声。应依据每个细胞的检出基因数设置，例如取其 5 % 分位数，使绝大多数细胞在该名次之前都有真实检出的基因。</em></p></li>
+<li><p><em>单个低丰度基因漏检后信息完全丢失，而一组靶基因只要部分被检出，整体排名仍会靠前。前提是靶基因集基本正确，且这些基因在该细胞类型中确实受该 TF 调控。</em></p></li>
+<li><p><em>缺少 motif 剪枝，无法区分直接调控、间接相关与共同变化。只在少数细胞中检出的基因容易与任意 TF 偶然共现，并在树模型中得到虚高的权重，例如未过滤时 TCF7 模块的首位是血小板基因 ITGB3。</em></p></li>
+<li><p><em>IFN-β 是外源加入的，没有细胞转录相应配体（IFNB1 在刺激组中检出率仅 0.11 %），受体的检出率也远低于 25 %，通讯强度因此为 0。ISG 活性能证明细胞作出了响应，但不能说明信号来自哪种细胞或外源来源，也难以区分具体的 I 型干扰素。</em></p></li>
+<li><p><em>可能的解释包括：配体未翻译或未被剪切释放，细胞之间距离过远，受体蛋白不足，或通路受到抑制。现有证据不支持声称发生了通讯。可将两类细胞共培养，设置 TNF 中和抗体组与同型对照组，检测接收细胞中 p65 的核转位和靶基因表达；若阻断后没有变化，则不支持该通讯。</em></p></li>
 </ol>
 </details>
 
