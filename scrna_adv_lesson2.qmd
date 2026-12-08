@@ -18,9 +18,9 @@ crossref:
 
 # 专题概述
 
-细胞分化是一个连续的动态过程，但 scRNA-seq 对每个细胞只产生一次"快照"。如何从静态的横断面数据重建动态的分化路径？拟时序分析（Trajectory Inference, TI）的核心假设是：转录组相似的细胞处于相近的分化状态，因此细胞间的转录组距离编码了分化的连续性。基于此，可以为每个细胞赋予一个"伪时间"（Pseudotime）坐标，刻画其在分化轨迹上的相对位置。但拟时序本身没有方向——它只能说"这些细胞在一条路径上"，却无法判断分化是从 A 到 B 还是从 B 到 A。RNA Velocity 通过未剪接 pre-mRNA 与成熟 mRNA 的丰度比值推断转录的瞬时变化方向，为轨迹注入真实的时间箭头。本专题讲解拟时序的算法逻辑与 Monocle 3 原理及实操，以及 RNA Velocity 的 ODE 动力学模型与 scVelo 实操。
+细胞分化是一个连续的动态过程，但 scRNA-seq 对每个细胞只产生一次"快照"。如何从静态的横断面数据重建动态的分化路径？拟时序分析（Trajectory Inference, TI）的核心假设是：转录组相似的细胞处于相近的分化状态，因此细胞间的转录组距离编码了分化的连续性。基于此，可以为每个细胞赋予一个"伪时间"（Pseudotime）坐标，刻画其在分化轨迹上的相对位置。但拟时序本身没有方向——它只能说"这些细胞在一条路径上"，却无法判断分化是从 A 到 B 还是从 B 到 A。RNA Velocity 通过未剪接 pre-mRNA 与成熟 mRNA 的丰度比值推断转录的瞬时变化方向，为轨迹注入真实的时间箭头。本专题先讲解拟时序的算法逻辑，包括 Monocle 3、Slingshot 与 WaddingtonOT，再讲解 RNA Velocity 的 ODE 动力学模型、scVelo 实操与命运概率。每个工具的核心步骤都配有已知真相的模拟数据和可运行代码；这些模拟只用于说明原理，不代表真实组织中的表现。
 
-**学习目标**：理解拟时序推断的核心假设与方法演进；掌握 Monocle 3 的预处理、分区、主图学习、定根与图自相关检验；能用分叉模拟区分拓扑恢复与根选择的作用；理解 RNA Velocity 的 ODE、相图与三类速度估计模式；能用脉冲模拟区分真实速度、测量误差与参数估计；掌握 scVelo 的计数层、邻域矩、动力学拟合和流线解释；了解两类方法的适用边界与失效情形。
+**学习目标**：理解拟时序推断的核心假设与方法演进；能手工实现最小生成树、主曲线与最优传输，并说明 Slingshot 和 WaddingtonOT 的核心步骤；能用广义加性模型比较谱系，并识别组成效应与双重使用数据造成的假阳性；掌握 Monocle 3 的预处理、分区、主图学习、定根与图自相关检验；能用分叉模拟区分拓扑恢复与根选择的作用；理解 RNA Velocity 的 ODE、相图与三类速度估计模式；能用脉冲模拟区分真实速度、测量误差与参数估计；能手写稳态斜率估计、转移矩阵与吸收概率，说明 scVelo 和 CellRank 各步的含义；掌握 scVelo 的计数层、邻域矩、动力学拟合和流线解释；了解两类方法的适用边界与失效情形。
 
 ---
 
@@ -28,7 +28,7 @@ crossref:
 
 ## 从快照到轨迹：核心假设
 
-scRNA-seq 在解离组织时杀死了细胞，因此无法追踪同一个细胞随时间的变化。拟时序分析绕过这一限制的关键洞见是：在一个正在分化的细胞群体中，不同细胞恰好"凝固"在分化过程的不同阶段。如果在高维表达空间中，分化是渐进、连续的，那么处于相邻分化阶段的细胞在转录组上也彼此相邻。于是，大量细胞的横断面数据共同勾勒出一条连续的"轨迹"，沿轨迹的位置就是伪时间。
+scRNA-seq 在解离组织时杀死了细胞，因此无法追踪同一个细胞随时间的变化。拟时序分析绕过这一限制的关键洞见是：在一个正在分化的细胞群体中，不同细胞恰好"凝固"在分化过程的不同阶段（@fig-differentiation）。如果在高维表达空间中，分化是渐进、连续的，那么处于相邻分化阶段的细胞在转录组上也彼此相邻。于是，大量细胞的横断面数据共同勾勒出一条连续的"轨迹"，沿轨迹的位置就是伪时间。
 
 ![干细胞分化层级示意图。多能干细胞经逐级分化产生各谱系的终末细胞类型。](https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Final_stem_cell_differentiation_%281%29.svg/960px-Final_stem_cell_differentiation_%281%29.svg.png){#fig-differentiation width=85%}
 
@@ -47,7 +47,7 @@ scRNA-seq 在解离组织时杀死了细胞，因此无法追踪同一个细胞�
 
 ## Monocle 3 原理与实操
 
-Monocle 3 将横断面的表达相似性转换为一张低维主图，再依据指定的起点计算细胞沿图的距离。本节先解释各步的输入与输出，再以 PBMC 3k 演示对象构建和分析流程，最后用已知真相的分叉模拟检验结果。PBMC 沿用第 6 章的真实数据；模拟数据仅用于本节的机制说明，不能替代真实发育系统的验证。
+Monocle 3 将横断面的表达相似性转换为一张低维主图，再依据指定的起点计算细胞沿图的距离。本节先解释各步的输入与输出，用一份二维模拟手写其核心算法，再以 PBMC 3k 演示对象构建和分析流程，最后用已知真相的分叉模拟检验结果。PBMC 沿用第 6 章的真实数据；模拟数据仅用于本节的机制说明，不能替代真实发育系统的验证。
 
 ### 从表达矩阵到主图：算法究竟学习了什么
 
@@ -85,12 +85,225 @@ $$
 **方向需要外部证据：** 主图只描述表达的几何结构。真实采样时间、谱系示踪、已知早期状态和独立的标志基因证据可用于选择根。成熟 PBMC 中某类细胞的名称不能直接充当“祖细胞”证据；RNA Velocity 也依赖动力学假设，应作为补充证据评估。
 :::
 
+### 亲手实现：300 个细胞、15 个节点学出一张主图
+
+本小节跳过全部预处理，直接从二维坐标开始，可以把它看作已经算好的 UMAP。Monocle 3 的核心只剩三个问题：骨架怎么学，细胞落在骨架的哪里，离根有多远。
+
+模拟数据是一个 Y 形：细胞沿主干走 4 个单位后分叉，B 支直行，A 支则**绕回到起点上方**。每个细胞的真实进程 `t_toy` 是它走过的路程，只用于评价。
+
+```r
+set.seed(2026)
+walk <- function(d, corners) {                       # point at distance d along a path
+    s <- c(0, cumsum(sqrt(rowSums(diff(corners)^2))))
+    cbind(approx(s, corners[, 1], d)$y, approx(s, corners[, 2], d)$y)
+}
+path_A <- rbind(c(0, 0), c(4, 0), c(4, 3), c(0, 3))  # bends back toward the root
+path_B <- rbind(c(0, 0), c(4, 0), c(8, -2))
+arm <- rep(c("trunk", "A", "B"), each = 100)
+t_toy <- c(runif(100, 0, 4), runif(100, 4, 11), runif(100, 4, 8.4))
+Z <- rbind(walk(t_toy[arm != "B"], path_A), walk(t_toy[arm == "B"], path_B))
+Z <- Z + rnorm(length(Z), sd = 0.2)
+```
+
+先画出数据，并准备一个画骨架的函数 `draw_tree()`，后面每一步都用它查看结果。
+
+```r
+arm_col <- c(trunk = "#2a78d6", A = "#eb6834", B = "#1baf7a")
+time_col <- function(x) {
+    hcl.colors(100, "Blues 3", rev = TRUE)[15 + round(84 * (x - min(x)) / diff(range(x)))]
+}
+draw_cells <- function(col, main) {
+    plot(Z, col = col, pch = 16, cex = 0.7, asp = 1, main = main,
+         xlab = "Dimension 1", ylab = "Dimension 2")
+}
+draw_tree <- function(C, W, col, main, cex = 1.3) {
+    draw_cells(col, main)
+    e <- which(W > 0 & upper.tri(W), arr.ind = TRUE)
+    segments(C[e[, 1], 1], C[e[, 1], 2], C[e[, 2], 1], C[e[, 2], 2], lwd = 2)
+    points(C, pch = 16, cex = cex)
+}
+
+par(mfrow = c(1, 2), mar = c(4, 4, 2, 1))
+draw_cells(arm_col[arm], "True state")
+legend("bottomleft", names(arm_col), col = arm_col, pch = 16, bty = "n")
+draw_cells(time_col(t_toy), "True progress (light = early)")
+```
+
+![模拟数据。左：真实状态。右：真实进程，颜色越深越晚。A 支末端在图上紧邻起点上方，却是进程最晚的细胞。](images/fig-toy-data.png){#fig-toy-data width=90%}
+
+@fig-toy-data 的右图点明了难点：左侧上下两端的细胞在图上相距不远，却分别是最晚和最早的细胞。
+
+#### 第一步：学骨架，重复"连线、分配、移动"
+
+先用 K-means 放置 15 个节点，再重复三个动作：
+
+1. **连线**：用最小生成树把节点连起来。
+2. **分配**：每个细胞按距离归属到附近的节点，越近权重越大。
+3. **移动**：每个节点同时受两种力，自己的细胞把它拉向细胞中心，树上的邻居把它拉向彼此。
+
+第三个动作有明确的公式。设节点 $j$ 分到 $n_j$ 个细胞，细胞中心为 $m_j$，树上的邻居集合为 $N(j)$、个数为 $\deg_j$，平衡位置满足
+
+$$
+c_j=\frac{\gamma n_j\,m_j+2\sum_{k\in N(j)}c_k}{\gamma n_j+2\deg_j}.
+$$
+
+手算一例：节点有 10 个细胞，细胞中心的纵坐标为 1.0；两个邻居的纵坐标为 0.4 与 0.6；$\gamma=0.5$。细胞的总权重为 $0.5\times10=5$，每个邻居的权重为 2，于是 $c_j=(5\times1.0+2\times0.4+2\times0.6)/(5+4)=0.78$。节点停在细胞与邻居之间，这正是骨架既贴近数据、又不过分曲折的原因。$\gamma$ 越大，骨架越贴近细胞；越小，骨架越收缩拉直。
+
+```r
+library(igraph)
+
+node_tree <- function(C) {
+    D2 <- as.matrix(dist(C))^2
+    as_adjacency_matrix(mst(graph_from_adjacency_matrix(D2, "undirected", weighted = TRUE)),
+                        sparse = FALSE)
+}
+learn_tree <- function(Z, C, gamma = 0.5, sigma = 0.01, iter = 10) {
+    for (i in seq_len(iter)) {
+        W <- node_tree(C)                                           # 1. connect nodes
+        d2 <- outer(rowSums(Z^2), rowSums(C^2), "+") - 2 * Z %*% t(C)
+        P <- exp(-(d2 - apply(d2, 1, min)) / sigma)
+        P <- P / rowSums(P)                                         # 2. assign cells
+        A <- 2 * (diag(rowSums(W)) - W) + gamma * diag(colSums(P))
+        C <- solve(A, gamma * t(P) %*% Z)                           # 3. move nodes
+    }
+    list(C = C, W = node_tree(C))
+}
+set.seed(2026)
+C0 <- kmeans(Z, centers = 15, nstart = 20)$centers
+fit <- learn_tree(Z, C0)
+table(degree = rowSums(fit$W))
+```
+
+```r
+par(mfrow = c(2, 2), mar = c(4, 4, 2, 1))
+draw_tree(C0, node_tree(C0), "grey75", "Start: K-means nodes + MST")
+one <- learn_tree(Z, C0, iter = 1)
+draw_tree(one$C, one$W, "grey75", "After 1 iteration")
+draw_tree(fit$C, fit$W, "grey75", "After 10 iterations")
+weak <- learn_tree(Z, C0, gamma = 0.005)
+draw_tree(weak$C, weak$W, "grey75", "gamma = 0.005: skeleton shrinks")
+```
+
+![骨架的学习过程。灰点为细胞，黑点为节点，黑线为节点间的最小生成树。前三幅使用默认的 γ = 0.5，依次为初始状态、迭代 1 次和迭代 10 次；第四幅将 γ 降到 0.005，同样迭代 10 次。](images/fig-toy-skeleton.png){#fig-toy-skeleton width=90%}
+
+@fig-toy-skeleton 的前三幅显示，节点在迭代中逐渐把拐角磨圆，两端略向内缩。第四幅减弱了细胞的拉力，邻居的拉力占了上风，骨架缩成一小团，不再覆盖数据。两种力的平衡由此一目了然。
+
+结果有 3 个度为 1 的叶节点和 1 个度为 3 的分叉节点，正是 Y 形。代码中没有任何一行指定"这里要分叉"，分叉来自最小生成树。以相同的初始节点调用 monocle3 1.4.27 的内部函数 `calc_principal_graph()`，节点坐标最多相差 $4\times10^{-15}$，树也完全相同。
+
+#### 第二步与第三步：投影到骨架，再沿骨架量距离
+
+每个细胞先投影到最近的一条边上，记录它位于边的什么比例处。伪时间等于"根到该边端点的沿图距离"加上"端点到投影点的一小段"。
+
+```r
+project_cells <- function(Z, C, W) {
+    edges <- which(W > 0 & upper.tri(W), arr.ind = TRUE)
+    best <- t(apply(Z, 1, function(z) {
+        a <- C[edges[, 1], , drop = FALSE]
+        ab <- C[edges[, 2], , drop = FALSE] - a
+        f <- rowSums(sweep(-a, 2, z, "+") * ab) / rowSums(ab^2)
+        f <- pmin(pmax(f, 0), 1)                                    # stay on the segment
+        k <- which.min(rowSums(sweep(a + f * ab, 2, z)^2))
+        c(k, f[k])
+    }))
+    list(from = edges[best[, 1], 1], to = edges[best[, 1], 2], f = best[, 2])
+}
+graph_time <- function(fit, pos, root) {
+    len <- as.matrix(dist(fit$C)) * fit$W
+    g <- graph_from_adjacency_matrix(len, "undirected", weighted = TRUE)
+    d <- distances(g, v = root)[1, ]
+    edge <- len[cbind(pos$from, pos$to)]
+    pmin(d[pos$from] + pos$f * edge, d[pos$to] + (1 - pos$f) * edge)
+}
+pos <- project_cells(Z, fit$C, fit$W)
+root <- which.min(rowSums(fit$C^2))                                 # node nearest (0, 0)
+tau <- graph_time(fit, pos, root)
+straight <- sqrt(rowSums(sweep(Z, 2, fit$C[root, ])^2))
+score <- function(x) sapply(c(A = "A", B = "B"), function(b)
+    cor(x[arm %in% c("trunk", b)], t_toy[arm %in% c("trunk", b)], method = "spearman"))
+round(rbind(along_graph = score(tau), straight_line = score(straight)), 3)
+```
+
+```r
+foot <- fit$C[pos$from, ] + pos$f * (fit$C[pos$to, ] - fit$C[pos$from, ])
+late <- which.max(t_toy)                                            # truly latest cell
+par(mfrow = c(1, 3), mar = c(4, 4, 2, 1))
+draw_tree(fit$C, fit$W, arm_col[arm], "Project cells onto the skeleton")
+segments(Z[, 1], Z[, 2], foot[, 1], foot[, 2], col = "grey50")
+draw_tree(fit$C, fit$W, time_col(tau), "Distance along the skeleton")
+points(fit$C[root, , drop = FALSE], pch = 17, cex = 2.5, col = "#eb6834")
+draw_cells(time_col(straight), "Straight-line distance")
+segments(fit$C[root, 1], fit$C[root, 2], Z[late, 1], Z[late, 2], lty = 2, lwd = 2)
+points(fit$C[root, , drop = FALSE], pch = 17, cex = 2.5, col = "#eb6834")
+```
+
+![从骨架到伪时间。左：灰色短线把每个细胞连到它在骨架上的投影点。中：沿骨架的距离，橙色三角为根，颜色越深越晚。右：到根的直线距离；虚线连接根与最晚的细胞，它穿过了没有细胞的空白区域。](images/fig-toy-projection.png){#fig-toy-projection width=95%}
+
+| 距离的算法 | 路径 A 的 $\rho$ | 路径 B 的 $\rho$ |
+|---|---|---|
+| 沿主图 | 0.997 | 0.996 |
+| 到根的直线 | 0.827 | 0.993 |
+
+: 两种距离与真实进程的 Spearman 相关（模拟数据） {#tbl-toy-distance}
+
+B 支是直的，两种算法几乎没有差别。A 支绕了回来，差别就出现了：A 支末端有一个细胞，真实进程为 10.9，到根的直线距离却只有 3.1，看起来像早期细胞；沿主图的距离为 8.6，恢复了它"最晚"的位置（@fig-toy-projection 的中图与右图）。8.6 小于 10.9，是因为节点间的拉力使骨架在拐角处抄近路、在两端向内收缩，所以伪时间应当用来**排序**，不能当作路程或时间的读数。
+
+#### 换根：骨架不动，只有起点改变
+
+```r
+tip_A <- which.min(rowSums(sweep(fit$C, 2, c(0, 3))^2))
+tau_A <- graph_time(fit, pos, tip_A)
+round(rbind(root_at_start = tapply(tau, arm, mean), root_at_tip_A = tapply(tau_A, arm, mean)), 1)
+```
+
+```r
+par(mfrow = c(1, 2), mar = c(4, 4, 2, 1))
+draw_tree(fit$C, fit$W, time_col(tau), "Root at the start")
+points(fit$C[root, , drop = FALSE], pch = 17, cex = 2.5, col = "#eb6834")
+draw_tree(fit$C, fit$W, time_col(tau_A), "Root at the tip of A")
+points(fit$C[tip_A, , drop = FALSE], pch = 17, cex = 2.5, col = "#eb6834")
+```
+
+![同一骨架，两个根。橙色三角为根，颜色越深伪时间越大。左右两图的节点与连线完全相同，只有颜色方向改变。](images/fig-toy-root.png){#fig-toy-root width=90%}
+
+把根移到 A 支末端后，主干的平均伪时间由 1.4 变为 7.2，A 支由 5.8 变为 2.8，B 支由 5.7 变为 7.7。主图一条边都没有变（@fig-toy-root），算法对两个答案同样"满意"。哪一端是起点，只能由研究者根据外部证据指定。
+
+#### 节点太多会长出假分支
+
+```r
+par(mfrow = c(2, 2), mar = c(4, 4, 2, 1))
+sapply(c(8, 15, 30, 60), function(K) {
+    set.seed(2026)
+    fk <- learn_tree(Z, kmeans(Z, centers = K, nstart = 20)$centers)
+    deg <- rowSums(fk$W)
+    draw_tree(fk$C, fk$W, "grey75", paste(K, "nodes"), cex = 0.8)
+    points(fk$C[deg >= 3, , drop = FALSE], pch = 16, cex = 1.6, col = "#eb6834")
+    c(nodes = K, leaves = sum(deg == 1), branch_points = sum(deg >= 3))
+})
+```
+
+| 节点数 | 叶节点 | 分叉节点 |
+|---|---|---|
+| 8 | 3 | 1 |
+| 15 | 3 | 1 |
+| 30 | 4 | 2 |
+| 60 | 9 | 7 |
+
+: 节点数对主图拓扑的影响（真实结构为 3 个叶节点、1 个分叉节点） {#tbl-toy-nodes}
+
+数据没有变，60 个节点却给出 7 个"分叉点"：节点多到能追随噪声，最小生成树便长出许多小刺（@fig-toy-nodes）。Monocle 3 在学图后会剪去过短的分支，由 `learn_graph_control` 中的 `minimal_branch_len`（默认 10）控制，节点数则由 `ncenter` 控制。因此，看到一条短小的分支时，应先改变这两个参数，检查它是否仍然存在，再讨论生物学含义。
+
+![节点数与假分支。橙色点为分叉节点，真实结构只有 1 个。节点增加到 30 和 60 个后，主图上长出追随噪声的小刺。](images/fig-toy-nodes.png){#fig-toy-nodes width=90%}
+
+:::note
+**与完整软件的差别：** 这里省略了分区、剪枝与闭环三个步骤。另外，Monocle 3 用最靠近根节点的细胞作为距离起点，并在投影后的细胞之间计算路径，数值会与本节略有出入，原理相同。
+:::
+
 ### 真实数据实操：从原始计数显式构建对象
 
 下面延续专题 6.3 的 Seurat 对象 `pbmc`，要求已完成质控与注释，且元数据包含 `cell_type`。原始矩阵来自 `/Users/angdong/Documents/bio_example/SingleCell/filtered_gene_bc_matrices/hg19/`。为减少把不相关成熟谱系连接起来的风险，这里只取 `CD14+ Mono` 与 `FCGR3A+ Mono` 两类单核细胞。**这仍是流程演示，不能据此宣称存在 CD14+ 向 FCGR3A+ 的真实分化轨迹。**
 
 :::note
-**运行环境与核验范围：** 实操需要 `monocle3`、`Seurat`、`Matrix`、`SummarizedExperiment` 和 `ggplot2`；图结构检查还使用 `igraph`。`monocle3` 的安装步骤见[官方安装说明](https://cole-trapnell-lab.github.io/monocle3/docs/installation/)。以下代码明确给出对象与函数依赖，不再调用未定义的根节点辅助函数。本次编辑环境未安装 `monocle3`，因此完整主图拟合、伪时间和图检验代码尚未实测；模拟计数的生成与基础检查可独立核验。
+**运行环境与核验范围：** 实操需要 `monocle3`、`Seurat`、`Matrix`、`SummarizedExperiment` 和 `ggplot2`；图结构检查还使用 `igraph`。`monocle3` 的安装步骤见[官方安装说明](https://cole-trapnell-lab.github.io/monocle3/docs/installation/)。以下代码明确给出对象与函数依赖，不再调用未定义的根节点辅助函数。本节 Monocle 3 代码已用 monocle3 1.4.27（R 4.5.2）实际运行，文中数值均为实测结果；UMAP 与聚类对软件版本敏感，读者得到的分区数和相关系数可能略有出入。
 :::
 
 ```r
@@ -137,7 +350,7 @@ table(partition = partitions(cds), cell_type = cds$cell_type)
 cds <- learn_graph(cds, use_partition = TRUE, close_loop = FALSE)
 ```
 
-先查看分区与原注释的交叉表。如果两类细胞完全分属于互不连接的分区，数据就没有提供足够的跨群过渡证据，不应为了预设的发育故事强行连图。若出现细小分支，还要排查稀有群体、双细胞、低质量细胞，以及 UMAP 和剪枝参数的影响。UMAP 参数含义见 [`reduce_dimension()` 说明](https://github.com/cole-trapnell-lab/monocle3/blob/master/R/reduce_dimensions.R)，聚类与分区的区别见 [`cluster_cells()` 说明](https://github.com/cole-trapnell-lab/monocle3/blob/master/R/cluster_cells.R)。
+先查看分区与原注释的交叉表。本例中 469 个 CD14+ 与 174 个 FCGR3A+ 单核细胞落在同一分区，主图是一条没有分叉的路径。如果两类细胞完全分属于互不连接的分区，数据就没有提供足够的跨群过渡证据，不应为了预设的发育故事强行连图。若出现细小分支，还要排查稀有群体、双细胞、低质量细胞，以及 UMAP 和剪枝参数的影响。UMAP 参数含义见 [`reduce_dimension()` 说明](https://github.com/cole-trapnell-lab/monocle3/blob/master/R/reduce_dimensions.R)，聚类与分区的区别见 [`cluster_cells()` 说明](https://github.com/cole-trapnell-lab/monocle3/blob/master/R/cluster_cells.R)。
 
 ```r
 plot_cells(cds, color_cells_by = "cell_type",
@@ -169,7 +382,7 @@ plot_cells(cds, color_cells_by = "pseudotime",
            label_leaves = FALSE, label_branch_points = FALSE)
 ```
 
-该绘图代码按伪时间着色，颜色梯度来自指定参考后的距离计算；出现平滑梯度本身并不能证实存在动态过程。用于排序的根、拓扑参数和用于验证的外部证据都应在分析记录中明确说明。
+该绘图代码按伪时间着色，颜色梯度来自指定参考后的距离计算；出现平滑梯度本身并不能证实存在动态过程。用于排序的根、拓扑参数和用于验证的外部证据都应在分析记录中明确说明。本例提供了两个警示。其一，按条形码任选的根并不在路径的 CD14+ 一端，FCGR3A+ 单核细胞的伪时间中位数（4.95）反而小于 CD14+ 单核细胞（7.07）。其二，伪时间与每个细胞的总 UMI 数 `nCount_RNA` 的 Spearman 相关达 −0.63，说明这条"轨迹"与测序深度或细胞 RNA 含量高度重合，解释任何基因趋势之前都应先排查这一因素。
 
 ### `graph_test()`：图自相关不是时间回归
 
@@ -193,7 +406,7 @@ traj_sig <- traj_sig[order(-traj_sig$morans_I), , drop = FALSE]
 head(traj_sig[, c("gene_short_name", "morans_I", "q_value")], 10)
 ```
 
-该检验不以 `pseudotime` 作为回归自变量。保持表达与主图不变、只更换根时，伪时间可以改变，而该检验的统计目标不变。一个基因在某条分支特异表达、在路径中段出现峰值，或沿图逐渐增加，都可能产生正自相关。因此显著结果应称为**轨迹相关候选基因**，不能直接称为单调变化基因、上游驱动因子或因果调控基因；还需在具体分支上查看表达模式。[官方差异分析说明](https://cole-trapnell-lab.github.io/monocle3/docs/differential/)区分了图自相关分析与显式回归模型。
+该检验不以 `pseudotime` 作为回归自变量。保持表达与主图不变、只更换根时，伪时间可以改变，而该检验的统计目标不变。一个基因在某条分支特异表达、在路径中段出现峰值，或沿图逐渐增加，都可能产生正自相关。因此显著结果应称为**轨迹相关候选基因**，不能直接称为单调变化基因、上游驱动因子或因果调控基因；还需在具体分支上查看表达模式。本例检验了 7,560 个基因，1,723 个显著，Moran's I 最高的依次为 FCGR3A（0.77）、LYZ（0.67）和 S100A8（0.64），正是区分两类单核细胞的标志基因。两个离散的细胞类型同样会产生很高的图自相关，所以这一结果不能证明存在连续过渡。[官方差异分析说明](https://cole-trapnell-lab.github.io/monocle3/docs/differential/)区分了图自相关分析与显式回归模型。
 
 此外，轨迹和基因检验往往来自同一批表达数据，图估计的不确定性并未被完整传播到这些 q 值中。它也没有自动把多供体设计中的“样本”作为重复单位。因此本节结果用于探索和提出假设；处理效应的推断仍需回到独立样本及适当的统计模型（参见专题 7.1）。
 
@@ -269,84 +482,367 @@ ggplot2::ggplot(sim_meta, ggplot2::aes(truth_x, truth_y, color = true_state)) +
 
 ![分叉模拟的生成真相。细胞共享一段主干，再进入 A 或 B 分支；这些坐标未作为 Monocle 3 的降维输入。](images/fig-monocle-sim-truth.png){#fig-monocle-sim-truth width=85%}
 
-@fig-monocle-sim-truth 展示的坐标和 `true_time` 均由生成机制确定。下面只把 `sim_counts` 用作表达输入，重新计算 PCA、UMAP、分区和主图，不手动注入真实坐标，也不预先指定某个聚类一定对应某条分支。
+@fig-monocle-sim-truth 展示的坐标和 `true_time` 均由生成机制确定。下面只把 `sim_counts` 用作表达输入，重新计算 PCA、UMAP、分区和主图，不手动注入真实坐标，也不预先指定某个聚类一定对应某条分支。为了比较不同设置，把流程写成函数，只改变两个参数：保留的主成分数 `num_dim`，以及是否按分区学图。
 
 ```r
 library(monocle3)
-sim_cds <- new_cell_data_set(sim_counts, cell_metadata = sim_meta,
+
+fit_monocle <- function(num_dim, use_partition) {
+    obj <- new_cell_data_set(sim_counts, cell_metadata = sim_meta,
                              gene_metadata = sim_gene_meta)
-set.seed(2026)
-sim_cds <- preprocess_cds(sim_cds, num_dim = 20, norm_method = "log")
-sim_cds <- reduce_dimension(sim_cds, preprocess_method = "PCA",
+    set.seed(2026)
+    obj <- preprocess_cds(obj, num_dim = num_dim, norm_method = "log")
+    obj <- reduce_dimension(obj, preprocess_method = "PCA",
                             umap.n_neighbors = 30,
                             umap.fast_sgd = FALSE, cores = 1)
-sim_cds <- cluster_cells(sim_cds, random_seed = 2026)
-table(partition = partitions(sim_cds), truth = sim_cds$true_state)
-sim_cds <- learn_graph(sim_cds, use_partition = TRUE, close_loop = FALSE)
-sim_graph <- principal_graph(sim_cds)[["UMAP"]]
-table(igraph::degree(sim_graph))
+    obj <- cluster_cells(obj, random_seed = 2026)
+    learn_graph(obj, use_partition = use_partition, close_loop = FALSE)
+}
 
-# Use known early time only for root selection, after learning the graph
+# Known early time is used only to pick the root, after the graph is learned
 early_root <- rownames(sim_meta)[which.min(sim_meta$true_time)]
-sim_early <- order_cells(sim_cds, root_cells = early_root)
+
+check_fit <- function(obj, root) {
+    pt <- pseudotime(order_cells(obj, root_cells = root))[rownames(sim_meta)]
+    deg <- igraph::degree(principal_graph(obj)[["UMAP"]])
+    rho <- sapply(c(A = "A", B = "B"), function(b) {
+        ix <- sim_meta$true_state %in% c("trunk", b) & is.finite(pt)
+        if (sum(ix) < 3) return(NA_real_)
+        cor(pt[ix], sim_meta$true_time[ix], method = "spearman")
+    })
+    c(partitions = nlevels(partitions(obj)), leaves = sum(deg == 1),
+      branch_points = sum(deg >= 3), finite = mean(is.finite(pt)), rho)
+}
+
+sim_20 <- fit_monocle(20, TRUE)
+sim_5p <- fit_monocle(5, TRUE)
+sim_cds <- fit_monocle(5, FALSE)
+round(rbind(pc20_partitioned = check_fit(sim_20, early_root),
+            pc5_partitioned = check_fit(sim_5p, early_root),
+            pc5_one_graph = check_fit(sim_cds, early_root)), 3)
 ```
+
+| 设置 | 分区数 | 叶节点 | 分叉节点 | 有限伪时间比例 | 路径 A 的 $\rho$ | 路径 B 的 $\rho$ |
+|---|---|---|---|---|---|---|
+| 20 个主成分，按分区学图 | 2 | 5 | 1 | 73.8 % | 0.939 | 0.935 |
+| 5 个主成分，按分区学图 | 2 | 6 | 2 | 70.7 % | 0.962 | 0.991 |
+| 5 个主成分，只学一张图 | 2 | 3 | 1 | 100 % | 0.982 | 0.978 |
+
+: 分叉模拟在三种 Monocle 3 设置下的恢复情况（monocle3 1.4.27） {#tbl-monocle-sim-fit}
+
+@tbl-monocle-sim-fit 的第一行值得仔细看。真实结构是一条连续的 Y 形，默认的分区检验却把它切成互不相连的两块，超过四分之一的细胞因此没有伪时间。注意此时两条路径的 $\rho$ 仍在 0.93 以上：相关系数只统计了可达的细胞，掩盖了拓扑断裂。这正是要同时报告有限比例的原因。
+
+### 修复拓扑：先看主成分，再决定是否跨分区
+
+先检查输入维度。模拟只含进程与分支两类结构，有效维度很低。下面的方差解释率给出了直接证据。
 
 ```r
-plot_cells(sim_early, color_cells_by = "pseudotime",
-           label_groups_by_cluster = FALSE,
-           label_leaves = TRUE, label_branch_points = TRUE)
+round(100 * sim_20@reduce_dim_aux$PCA$model$prop_var_expl[1:8], 2)
 ```
 
-运行上述绘图代码后，先检查主干与 A、B 两条分支是否可区分，再检查图的连接与真实状态是否一致。上面的节点度数表可辅助检查：度为 1 的节点是叶节点，度至少为 3 的节点是分叉节点；但数出三个叶节点不足以证明恢复了正确的 Y 形拓扑。UMAP 分离、主图剪枝和随机初始化都可能使结果偏离生成真相。本节不预设固定的分区数、叶节点数或相关系数。
+前 8 个主成分依次解释 44.58 %、20.11 %、14.27 %、3.32 %、1.21 %、1.19 %、1.17 % 和 1.15 % 的方差（以所保留的 20 个主成分的总方差为分母）。拐点在第 4 个主成分之后，其余主成分是几乎等高的噪声平台。保留 20 个主成分，相当于让 16 个纯噪声维度参与近邻计算，分叉处本就稀疏的连接更容易被判为不显著。
+
+再决定是否跨分区。把主成分数降到 5 之后，数据仍被分成两个分区，因此还需要设置 `use_partition = FALSE`，才得到 3 个叶节点、1 个分叉节点的 Y 形图（@fig-monocle-sim-fit）。这里可以这样做，是因为生成机制保证了连续性。真实数据中没有这份保证，只有当过渡状态的细胞确实存在，例如中间态标志基因连续变化、采样时间相接时，才有理由跨分区学图。
+
+![Monocle 3 对同一份分叉模拟的两次拟合。左：20 个主成分并按分区学图，灰色细胞不可达、没有伪时间。右：5 个主成分并只学一张图，主图呈 Y 形，全部细胞可达。颜色为伪时间，黑线为主图。](images/fig-monocle-sim-fit.png){#fig-monocle-sim-fit width=95%}
 
 ### 用三项检查区分定根错误与拓扑错误
 
-第一项检查是**根的可达性与分支内部的时间排序**。对于已知 A、B 分支，分别检查从共同主干到各自终点的排序，不能只把两条分支的细胞混在一起计算一个相关系数。不同末端的几何路径长短未必对应相同的真实时间速率。
+第一项检查是**根的可达性与分支内部的时间排序**，即 `check_fit()` 报告的 `finite` 与两个 $\rho$。两条分支必须分开计算，因为不同末端的几何路径长短未必对应相同的真实时间速率。
 
-第二项检查是**只改变根，保持图不变**。选择 A 分支最晚的细胞重新排序。此时 A 末端成为新的起点，排序可能沿 A 分支回到分叉点，再进入主干或 B 分支；这与早期根对应的发育解释不同。
+第二项检查是**只改变根，保持图不变**。选择 A 分支最晚的细胞作为根，重新排序。
 
 ```r
 late_a <- which(sim_meta$true_state == "A")
 late_root <- rownames(sim_meta)[late_a[which.max(sim_meta$true_time[late_a])]]
-sim_late <- order_cells(sim_cds, root_cells = late_root)
-
-check_order <- function(obj) {
-    pt <- pseudotime(obj)[rownames(sim_meta)]
-    rho <- sapply(c("A", "B"), function(b) {
-        ix <- sim_meta$true_state %in% c("trunk", b) & is.finite(pt)
-        if (sum(ix) < 3 || length(unique(pt[ix])) < 2) return(NA_real_)
-        cor(pt[ix], sim_meta$true_time[ix], method = "spearman")
-    })
-    c(finite_fraction = mean(is.finite(pt)), rho)
-}
-rbind(early_root = check_order(sim_early),
-      late_A_root = check_order(sim_late))
+round(rbind(early_root = check_fit(sim_cds, early_root),
+            late_A_root = check_fit(sim_cds, late_root)), 3)
 ```
 
-早期根下，若拓扑恢复合理，预期两个根到末端路径内的伪时间与真时间总体正相关；晚期 A 根下，至少 A 路径的排序解释应改变。具体相关数值需要实际运行后读取，不能保证恰好为 ±1。若早期根下仍有大量不可达细胞或明显错误连边，应先检查拓扑与采样覆盖；仅改根不能修复错误的连接。
+图没有改变，分区数、叶节点数和可达比例都与原来相同，但路径 A 的 $\rho$ 由 0.982 变为 −0.986，路径 B 由 0.978 变为 −0.263。A 支末端成了起点：排序先沿 A 支倒退到分叉点，再同时进入主干和 B 支。主干因此反向，B 支却仍是正向，两者相互抵消，得到一个接近 0 的相关系数。**这就是"换根不等于整体乘以 −1"的具体含义。** 反过来，若早期根下仍有大量不可达细胞，应先检查拓扑与采样覆盖，仅改根不能修复断开的连接。
 
-第三项检查是**比较变化基因与恒定基因的图自相关**。将五类变化基因与 `null` 基因分别汇总，不把一次显著性输出当成算法准确率的普遍保证。
+第三项检查是**比较变化基因与恒定基因的图自相关**。这里对同一张图做两次检验：一次使用 Monocle 3 默认的文库大小因子，一次换成生成数据时的真实捕获深度。
 
 ```r
-sim_test <- graph_test(sim_early, neighbor_graph = "principal_graph", cores = 1)
-sim_test$gene_class <- sim_gene_meta[rownames(sim_test), "gene_class"]
-sim_test$tested <- sim_test$status == "OK" &
-                   is.finite(sim_test$q_value) & is.finite(sim_test$morans_I)
-sim_test$hit <- sim_test$tested & !is.na(sim_test$q_value) &
-                sim_test$q_value < 0.05 & sim_test$morans_I > 0
-sim_test$hit[is.na(sim_test$hit)] <- FALSE
-sim_summary <- do.call(rbind, lapply(split(sim_test, sim_test$gene_class),
-    function(d) data.frame(n_genes = nrow(d),
-                           n_tested = sum(d$tested, na.rm = TRUE),
-                           n_hits = sum(d$hit))))
-sim_summary
+count_hits <- function(obj) {
+    res <- graph_test(obj, neighbor_graph = "principal_graph", cores = 1)
+    hit <- res$status == "OK" & res$q_value < 0.05 & res$morans_I > 0
+    tapply(hit, sim_gene_meta[rownames(res), "gene_class"], sum)
+}
+sim_oracle <- sim_cds
+colData(sim_oracle)$Size_Factor <- depth / exp(mean(log(depth)))
+rbind(library_size = count_hits(sim_cds), true_depth = count_hits(sim_oracle))
 ```
 
-预期单调、瞬时峰值和分支特异基因都可能呈现图自相关，这与检验不要求单调变化的原理一致。`null` 指的是生成模型中 $f_g=0$，并不表示观察计数严格恒定；深度标准化、有限样本、组成变化及表达数据参与学图都会影响检出。`n_tested` 使检验失败的基因可见，不能把失败直接归为“不显著”。这些结果只描述本次模拟。
+五类变化基因（每类 60 个）在两次检验中全部检出，包括中段达峰与分支特异的基因，这与检验不要求单调变化的原理一致。问题出在 300 个无效应基因：默认设置下有 178 个"显著"，换成真实深度后降到 39 个。
+
+多出来的 139 个来自**组成效应**（composition effect）。一半基因随进程变化，细胞的总 RNA 量也随之变化；按总量标准化后，绝对量不变的基因只因分母改变就呈现出沿轨迹的趋势。余下的 39 个则与轨迹和检验共用同一份数据有关，后文"双重使用数据"一节会单独量化这个问题。两类假阳性的 Moran's I 都很小（默认设置下无效应基因的中位数为 0.020，而变化基因的各类中位数均在 0.36 以上），所以筛选候选基因时应同时设置效应量门槛，不能只看 q 值。
 
 :::tip
 **进一步实验：** 将 `size = 10` 改为 `size = 2` 可增加计数噪声；删除分叉附近的一段细胞可制造采样缺口。每次修改后都要从计数构建对象并重新降维、聚类和学图，再检查可达性、拓扑与分支内排序。对照“固定图只换根”的实验，可以区分方向选择带来的变化与图结构不稳定带来的变化。
 :::
+
+## Slingshot 原理与实操：先连骨架，再磨平曲线
+
+Monocle 3 用一张图同时解决"怎么连"和"细胞在哪里"两个问题。Slingshot 把它们拆开：先在聚类中心之间建最小生成树（Minimum Spanning Tree, MST），确定谱系的连接顺序；再为每条谱系拟合一条主曲线（principal curve），给出细胞的连续位置（Street et al., 2018）。两步都可以用几十行基础 R 代码复现，本节先手工实现，再在同一份分叉模拟上运行软件包。
+
+### 第一步：用最小生成树确定连接
+
+假设聚类后得到五个中心：起点 S、中间态 M、A 支的 A1 与 A2、B 支的 B1。MST 要用总长度最短的边把它们全部连起来，且不形成环。Prim 算法的规则只有一句话：从起点出发，每次加入离当前树最近的一个节点。
+
+```r
+centers <- rbind(S = c(0, 0), M = c(2, 0), A1 = c(4, 1.5),
+                 A2 = c(6, 3), B1 = c(4, -2))
+D <- as.matrix(dist(centers))
+round(D, 2)
+
+in_tree <- "S"
+edges <- NULL
+while (length(in_tree) < nrow(D)) {
+    outside <- setdiff(rownames(D), in_tree)
+    sub <- D[in_tree, outside, drop = FALSE]
+    k <- which(sub == min(sub), arr.ind = TRUE)[1, ]
+    edges <- rbind(edges, data.frame(from = in_tree[k[1]], to = outside[k[2]],
+                                     length = round(min(sub), 2)))
+    in_tree <- c(in_tree, outside[k[2]])
+}
+edges
+```
+
+| 步骤 | 已在树中 | 候选最短边 | 加入 |
+|---|---|---|---|
+| 1 | S | S–M = 2.00 | M |
+| 2 | S, M | M–A1 = 2.50（M–B1 = 2.83） | A1 |
+| 3 | S, M, A1 | A1–A2 = 2.50（M–B1 = 2.83，A1–B1 = 3.50） | A2 |
+| 4 | S, M, A1, A2 | M–B1 = 2.83（A1–B1 = 3.50） | B1 |
+
+: Prim 算法在五个聚类中心上的执行过程 {#tbl-mst-steps}
+
+结果中 M 连着三条边，是分叉点；从 S 出发得到两条谱系：S→M→A1→A2 与 S→M→B1。分叉并不是预先设定的，只取决于 M–B1（2.83）比 A1–B1（3.50）短。如果 B1 的中心因为取样或聚类边界的变化向 A1 靠近，这条边就会改接到 A1 上，谱系结构随之改变。**MST 总能给出一棵树，即使各群之间毫无发育关系**，因此应改变聚类数，检查连接是否稳定。
+
+### 第二步：主曲线的"投影—平滑"迭代
+
+主曲线可以理解为"允许弯曲的第一主成分"。它从 PC1 直线出发，重复两个动作：把每个细胞投影到曲线上最近的点，记录该点的弧长 $\lambda_i$；再以 $\lambda$ 为自变量，对每个坐标做平滑回归，得到新曲线。下面用一段带噪声的半圆弧检验，细胞的真实进程 `t_true` 只用于评价。
+
+```r
+set.seed(2026)
+n <- 300
+t_true <- runif(n)
+X <- cbind(cos(pi * t_true), sin(pi * t_true)) + matrix(rnorm(2 * n, sd = 0.12), n)
+
+project <- function(X, curve) {
+    d2 <- outer(X[, 1], curve[, 1], "-")^2 + outer(X[, 2], curve[, 2], "-")^2
+    arc <- c(0, cumsum(sqrt(rowSums(diff(curve)^2))))
+    id <- max.col(-d2, ties.method = "first")
+    list(lambda = arc[id], rms = sqrt(mean(d2[cbind(seq_len(nrow(X)), id)])))
+}
+smooth_curve <- function(X, lambda, m = 200) {
+    grid <- seq(min(lambda), max(lambda), length.out = m)
+    apply(X, 2, function(x) predict(smooth.spline(lambda, x, df = 5), grid)$y)
+}
+
+# Iteration 0 is the straight PC1 line
+pc <- prcomp(X)
+span <- range(pc$x[, 1])
+curve_k <- t(pc$center + outer(pc$rotation[, 1], seq(span[1], span[2], length.out = 200)))
+history <- NULL
+for (it in 0:5) {
+    p <- project(X, curve_k)
+    history <- rbind(history, c(iteration = it, rms_distance = p$rms,
+                                rho = abs(cor(p$lambda, t_true, method = "spearman"))))
+    curve_k <- smooth_curve(X, p$lambda)
+}
+round(history, 3)
+```
+
+细胞到曲线的均方根距离从直线的 0.329 降到第 1 次迭代的 0.133，第 3 次后稳定在 0.119，与模拟时加入的噪声标准差 0.12 一致：曲线已经吸收了全部结构，剩下的只是噪声（@fig-principal-curve）。排序的秩相关从 0.977 升到 0.991。`princurve` 包的 `principal_curve()` 在同一数据上给出相同的 0.991 与 0.119。
+
+![主曲线的迭代过程。从左到右依次为 PC1 直线、第 1 次迭代和第 3 次迭代；点的颜色为真实进程，黑线为当前曲线。](images/fig-principal-curve.png){#fig-principal-curve width=95%}
+
+:::note
+**为什么不直接用 PC1 排序：** 把圆弧从 $\pi$ 加长到 $1.75\pi$，PC1 排序与真实进程的秩相关由 0.977 降到 0.829，主曲线仍有 0.996。弯曲越强，首尾两端在直线上的投影越容易重叠。反过来，若轨迹接近闭合成环（如细胞周期），主曲线的"有起点和终点"这一假设本身就不成立，应改用循环模型。
+:::
+
+### 第三步：多谱系如何共享主干
+
+有多条谱系时，Slingshot 同时拟合多条主曲线，并在分叉前把它们向共同的平均曲线收缩。每个细胞对每条谱系都有一个权重：主干细胞对两条谱系的权重都接近 1，分叉后的细胞只保留其中一条。下面在上一节的 `sim_counts` 上运行。根据前面的方差解释率，取 4 个主成分。
+
+```r
+library(slingshot)
+
+lib <- colSums(sim_counts)
+log_sim <- log1p(t(t(sim_counts) / lib) * median(lib))
+pcs <- prcomp(t(log_sim))$x[, 1:4]
+set.seed(2026)
+cl <- kmeans(pcs, centers = 4, nstart = 50)$cluster
+
+# Known early time is used only to choose the starting cluster
+start_cl <- names(which.min(tapply(true_time, cl, median)))
+sds <- slingshot(pcs, clusterLabels = cl, start.clus = start_cl)
+slingLineages(sds)
+table(cluster = cl, truth = true_state)
+
+sling_pt <- slingPseudotime(sds)
+sling_w <- slingCurveWeights(sds)
+round(sapply(c(A = "A", B = "B"), function(b) {
+    j <- which.max(colMeans(sling_w[true_state == b, ]))
+    ix <- true_state %in% c("trunk", b) & !is.na(sling_pt[, j])
+    c(cells = sum(ix), rho = cor(sling_pt[ix, j], true_time[ix], method = "spearman"))
+}), 3)
+```
+
+Slingshot 得到两条共享前两个聚类的谱系，对应真实的 A、B 分支（@fig-slingshot-sim）。沿路径 A 有 600 个细胞可排序，路径 B 有 595 个，两者的秩相关都是 0.998，高于 Monocle 3 在同一数据上的 0.98 左右。把聚类数改为 5、6 或 8，谱系数始终是 2，相关系数不低于 0.997，说明连接是稳定的。聚类数较多时，有一条路径可排序的细胞会降到 500 个左右，原因是分叉附近的细胞被划给了另一条谱系。
+
+![Slingshot 在分叉模拟上的结果。点为细胞（投影到第 2、3 主成分），按真实状态着色；黑点与虚线为聚类中心的最小生成树，黑色曲线为两条谱系的主曲线。](images/fig-slingshot-sim.png){#fig-slingshot-sim width=85%}
+
+这一差距不能推广为"Slingshot 优于 Monocle 3"。本例的轨迹在线性 PCA 空间中就很清晰，而且只有一次分叉，正是 Slingshot 的理想条件。拓扑复杂、群体众多或轨迹在 PCA 中高度折叠时，MST 的错误连接会直接传递给主曲线。
+
+## 沿伪时间检验基因表达
+
+### 手算 Moran's I：六个细胞的例子
+
+`graph_test()` 的统计量可以用六个细胞手算。让细胞沿一条直线排列，相邻细胞的权重为 1，比较三种表达模式。
+
+```r
+W <- matrix(0, 6, 6)
+for (i in 1:5) W[i, i + 1] <- W[i + 1, i] <- 1
+moran <- function(x) {
+    z <- x - mean(x)
+    length(x) / sum(W) * sum(W * outer(z, z)) / sum(z^2)
+}
+round(c(monotone = moran(c(1, 2, 3, 5, 6, 7)),
+        peak = moran(c(1, 4, 7, 7, 4, 1)),
+        alternating = moran(c(1, 7, 2, 6, 3, 5)),
+        null_expectation = -1 / 5), 3)
+```
+
+以中段达峰的基因为例：均值为 4，偏差为 $(-3,0,3,3,0,-3)$。相邻乘积依次为 $0,0,9,0,0$，双向计数后合计 18；偏差平方和为 36；权重总和为 10。因此 $I=\frac{6}{10}\times\frac{18}{36}=0.300$。单调基因得到 0.643，高低交替的基因得到 −0.943，而无自相关时的期望是 $-1/(n-1)=-0.2$。达峰基因与伪时间的线性相关恰好为 0，却有正的 Moran's I，这就是图自相关能检出非单调基因的原因。
+
+### 用广义加性模型回答"沿哪条谱系、怎样变化"
+
+Moran's I 只说明"相邻细胞相似"，不给出变化的形状，也不比较两条谱系。回答这类问题需要回归。tradeSeq 的做法是用负二项广义加性模型（Generalized Additive Model, GAM）拟合计数随伪时间的平滑曲线，再比较曲线（Van den Berge et al., 2020）。其核心思想可以用三个嵌套模型表示：表达恒定；两条谱系共用一条曲线；两条谱系各有一条曲线。
+
+```r
+library(mgcv)
+
+# Shared trunk cells are assigned to one lineage at random
+set.seed(2026)
+shared <- sling_w[, 1] > 0.9 & sling_w[, 2] > 0.9
+lineage <- ifelse(sling_w[, 1] >= sling_w[, 2], "L1", "L2")
+lineage[shared] <- sample(c("L1", "L2"), sum(shared), replace = TRUE)
+lineage <- factor(lineage)
+pt_cell <- ifelse(lineage == "L1", sling_pt[, 1], sling_pt[, 2])
+
+fit_gene <- function(g, off) {
+    y <- sim_counts[g, ]
+    m0 <- gam(y ~ 1 + offset(off), family = nb(), method = "ML")
+    m1 <- gam(y ~ s(pt_cell, k = 6) + offset(off), family = nb(), method = "ML")
+    m2 <- gam(y ~ lineage + s(pt_cell, k = 6, by = lineage) + offset(off),
+              family = nb(), method = "ML")
+    c(changes = AIC(m0) - AIC(m1) > 10, differs = AIC(m1) - AIC(m2) > 10)
+}
+genes_use <- unlist(lapply(split(seq_along(gene_class), gene_class), head, 30))
+off_total <- log(colSums(sim_counts))
+off_stable <- log(colSums(sim_counts[gene_class == "null", ]))
+gam_total <- t(sapply(genes_use, fit_gene, off = off_total))
+gam_stable <- t(sapply(genes_use, fit_gene, off = off_stable))
+cbind(rowsum(gam_total + 0, gene_class[genes_use]),
+      rowsum(gam_stable + 0, gene_class[genes_use]))
+```
+
+每类取 30 个基因，以 AIC 下降超过 10 作为支持更复杂模型的标准，结果见 @tbl-gam-hits。
+
+| 基因类别 | 沿伪时间变化（总量 offset） | 谱系间不同（总量 offset） | 沿伪时间变化（稳定基因 offset） | 谱系间不同（稳定基因 offset） |
+|---|---|---|---|---|
+| 升高 | 30 | 2 | 30 | 0 |
+| 降低 | 30 | 0 | 30 | 1 |
+| A 分支特异 | 30 | 30 | 30 | 30 |
+| B 分支特异 | 30 | 30 | 30 | 30 |
+| 中段达峰 | 30 | 9 | 30 | 23 |
+| 无效应 | 19 | 2 | 0 | 0 |
+
+: 负二项 GAM 对六类模拟基因的判断（每类 30 个） {#tbl-gam-hits}
+
+三点值得注意。第一，分支特异基因全部被第二个比较识别，这是 Moran's I 无法单独给出的信息。第二，无效应基因的 19 个假阳性在改用稳定基因计算 offset 后降为 0，再次证实组成效应是主要来源。真实数据中没有现成的"无效应基因"清单，可用管家基因集或反卷积类标准化近似。第三，中段达峰基因在两条谱系上的生成模式完全相同，却有 23 个被判为谱系间不同。它们的峰值恰好位于分叉处，两条曲线的伪时间刻度在这里略有错位，模型把刻度差异当成了表达差异。**伪时间的误差会被下游检验当作生物学信号。**
+
+### 双重使用数据：没有轨迹时会发生什么
+
+从表达矩阵推出伪时间，再用同一个矩阵检验基因是否随伪时间变化，相当于用答案出题。下面构造 500 个完全同质的细胞，每个基因在所有细胞中的均值相同，因此不存在任何轨迹，再比较三种做法。
+
+```r
+set.seed(2026)
+n_null_cell <- 500
+n_null_gene <- 1000
+mu_g <- exp(runif(n_null_gene, log(0.5), log(8)))
+null_counts <- matrix(rpois(n_null_cell * n_null_gene, mu_g), n_null_gene)
+
+norm_log <- function(K) log1p(t(t(K) / colSums(K)) * median(colSums(K)))
+pt_of <- function(K) rank(prcomp(t(norm_log(K)), rank. = 1)$x[, 1]) / ncol(K)
+test_genes <- function(K, pt) apply(norm_log(K), 1, function(y) cor.test(y, pt)$p.value)
+summarise_p <- function(p) c(raw_p_below_0.05 = mean(p < 0.05, na.rm = TRUE),
+                             hits_fdr_0.05 = sum(p.adjust(p, "BH") < 0.05, na.rm = TRUE))
+
+# Count splitting: independent halves for Poisson counts
+train <- matrix(rbinom(length(null_counts), null_counts, 0.5), n_null_gene)
+test <- null_counts - train
+rbind(same_data = summarise_p(test_genes(null_counts, pt_of(null_counts))),
+      count_split = summarise_p(test_genes(test, pt_of(train))),
+      random_order = summarise_p(test_genes(null_counts, runif(n_null_cell))))
+```
+
+| 做法 | 原始 $P<0.05$ 的比例 | FDR < 0.05 的基因数 |
+|---|---|---|
+| 同一数据既排序又检验 | 23.3 % | 74 |
+| 计数拆分：一半排序，另一半检验 | 4.5 % | 0 |
+| 随机顺序（阴性对照） | 5.8 % | 0 |
+
+: 同质细胞群中"随伪时间变化"的基因 {#tbl-double-dipping}
+
+第一种做法在没有任何轨迹的数据中报告了 74 个 FDR 显著的"轨迹基因"。原因是 PC1 由偶然偏离较大的基因加权而成，这些基因自然与 PC1 相关。计数拆分（count splitting）把每个计数按二项分布随机分成两份；当计数服从泊松分布时，两份相互独立，检验便恢复校准（Neufeld et al., 2024）。
+
+这一独立性依赖泊松假设。将上述数据换成离散参数 `size = 2` 的负二项计数后，两份计数在每个基因内的平均相关由约 0 升至 0.35，拆分后的原始阳性率也升到 9 %。过度离散明显时，需要使用按离散度调整的拆分方法，或者回到更稳妥的方案：用一组供体学习轨迹，在另一组供体中检验。
+
+## 有真实时间点时：WaddingtonOT 与最优传输
+
+若实验在多个时间点分别取样，就不必完全依赖"相似即相邻"的假设。WaddingtonOT 要解决的问题是：已知第 1 天和第 2 天的两群细胞，哪些第 1 天的细胞产生了哪些第 2 天的细胞（Schiebinger et al., 2019）？它把这个问题写成最优传输（optimal transport）：把第 1 天的"细胞质量"搬运到第 2 天的分布，使总搬运代价最小。
+
+$$
+\min_{P\ge 0}\ \sum_{ij}P_{ij}C_{ij}+\varepsilon\sum_{ij}P_{ij}(\log P_{ij}-1),
+\qquad \sum_j P_{ij}=a_i,\quad \sum_i P_{ij}=b_j.
+$$
+
+$C_{ij}$ 是表达距离的平方，$a$ 与 $b$ 是两个时间点的细胞质量，$\varepsilon$ 控制搬运方案的平滑程度。Sinkhorn 算法只需交替缩放行与列，直到两侧的边际都满足约束。
+
+**关键在于 $a$ 怎么给。** 设第 1 天 A、B 两种命运的祖细胞各 100 个，但 A 的增殖率是 B 的 3 倍，所以第 2 天抽到 150 个 A 与 50 个 B。
+
+```r
+sinkhorn <- function(C, a, b, eps = 0.05, iter = 2000) {
+    K <- exp(-C / (eps * median(C)))
+    v <- rep(1, length(b))
+    for (i in seq_len(iter)) {
+        u <- a / as.vector(K %*% v)
+        v <- b / as.vector(t(K) %*% u)
+    }
+    u * K * rep(v, each = length(a))
+}
+
+set.seed(2026)
+fate_t1 <- rep(c("A", "B"), each = 100)
+x1 <- c(rnorm(100, 1, 0.4), rnorm(100, -1, 0.4))
+growth <- ifelse(fate_t1 == "A", 3, 1)
+fate_t2 <- rep(c("A", "B"), times = c(150, 50))
+x2 <- c(rnorm(150, 2, 0.4), rnorm(50, -2, 0.4))
+C <- outer(x1, x2, "-")^2
+
+descend <- function(P) {
+    m <- t(rowsum(t(rowsum(P, fate_t1)), fate_t2))
+    round(m / rowSums(m), 3)
+}
+list(no_growth = descend(sinkhorn(C, rep(1 / 200, 200), rep(1 / 200, 200))),
+     with_growth = descend(sinkhorn(C, growth / sum(growth), rep(1 / 200, 200))))
+```
+
+不考虑增殖时，B 祖细胞的质量有 50 % 被送往 A。这不是数值误差，而是质量守恒的必然结果：第 1 天 B 占一半，第 2 天只占四分之一，多出来的质量无处可去，只能"转变"为 A。加入正确的增殖率后，B 祖细胞有 98.5 % 仍产生 B。**细胞比例的变化可以来自命运转变，也可以来自增殖差异，仅凭表达距离无法区分。** WaddingtonOT 因此用增殖与凋亡基因集估计生长率作为初值，并允许边际约束适度放松。
 
 ---
 
@@ -354,7 +850,7 @@ sim_summary
 
 ## 剪接动力学的基本思想
 
-RNA Velocity 利用未剪接 RNA（unspliced，$u$）与已剪接 RNA（spliced，$s$）之间的动态失衡，估计表达状态的局部变化方向。其依据不是“未剪接比例高就一定处于早期”，而是**在一个基因的剪接与降解速率给定时，当前未剪接 RNA 是否足以支持已剪接 RNA 继续增加**。同一表达量可以出现在诱导阶段和抑制阶段，两者的未剪接量不同，因而具有不同的未来变化方向。
+RNA Velocity 利用未剪接 RNA（unspliced，$u$）与已剪接 RNA（spliced，$s$）之间的动态失衡（剪接过程见 @fig-rna-splicing），估计表达状态的局部变化方向。其依据不是“未剪接比例高就一定处于早期”，而是**在一个基因的剪接与降解速率给定时，当前未剪接 RNA 是否足以支持已剪接 RNA 继续增加**。同一表达量可以出现在诱导阶段和抑制阶段，两者的未剪接量不同，因而具有不同的未来变化方向。
 
 ![RNA 剪接过程示意图。前体 mRNA 中的内含子被剪接体切除，外显子拼接形成成熟 mRNA。](https://upload.wikimedia.org/wikipedia/commons/3/37/Process_of_RNA_splicing.png){#fig-rna-splicing width=85%}
 
@@ -428,7 +924,7 @@ $$
 数值求解给出无噪声均值 $U_{ig}$、$S_{ig}$，真实速度为 $V_{ig}=\beta_g U_{ig}-\gamma_g S_{ig}$。稳态对照直接设置 $U=a/\beta$、$S=a/\gamma$，因而真实速度为 0。观测计数另从 $K^u_{ig}\sim\operatorname{Poisson}(cU_{ig})$、$K^s_{ig}\sim\operatorname{Poisson}(cS_{ig})$ 抽取，取公共捕获尺度 $c=5$。这只是给定均值后的独立测量噪声，不是分子反应的完整随机过程。
 
 :::note
-**运行环境与核验范围：** ODE 模拟与下列绘图需要 `numpy`、`scipy` 和 `matplotlib`，可独立运行。后续可选拟合还需要 `anndata`、`scanpy`、`scvelo` 和 `pandas`。本次编辑环境未安装 `anndata`、`scanpy` 与 `scvelo`，因此将核验模拟、导数与图示，完整 scVelo 拟合示例尚未实测，不预设其拟合精度。
+**运行环境与核验范围：** ODE 模拟与下列绘图需要 `numpy`、`scipy` 和 `matplotlib`，可独立运行。后续拟合还需要 `anndata`、`scanpy`、`scvelo` 和 `pandas`。全部代码已在 Python 3.12、scVelo 0.3.4、NumPy 2.3.5、pandas 2.3.3 下实际运行。scVelo 0.3.4 与 pandas 3 不兼容，`recover_dynamics()` 会报 `TypeError`，建议安装时指定 `pip install scvelo "pandas<3" "numpy<2.4"`。在 macOS 上以脚本方式运行时，`show_progress_bar=False` 可避免多进程启动错误。
 :::
 
 ### 从连续动力学生成两层计数
@@ -551,7 +1047,93 @@ print("Stationary-control mean absolute velocity:",
       np.mean(np.abs(V_oracle[:, ~is_pulse_v])))
 ```
 
-`moving` 的阈值是本次模拟中为避免近零速度符号不稳定而设置的评价规则，不是真实数据的通用阈值。即便真参数已知，稳态对照也会因计数噪声出现非零估计；这说明“存在箭头”本身不是动态证据。固定参数可先隔离测量误差，之后才能进一步评价从未知参数恢复方向的能力。
+`moving` 的阈值是本次模拟中为避免近零速度符号不稳定而设置的评价规则，不是真实数据的通用阈值。即便真参数已知，稳态对照也会因计数噪声出现非零估计；本次模拟中，符号一致率为 97.2 %，稳态对照的平均速度幅度为 1.34 而不是 0。这说明“存在箭头”本身不是动态证据。固定参数可先隔离测量误差，之后才能进一步评价从未知参数恢复方向的能力。
+
+### 从噪声计数估计斜率：稳态模型只需十行代码
+
+上面使用的是已知参数，真实分析中 $\gamma/\beta$ 未知。稳态模型的思路是：$s$ 最高和最低的细胞最接近 $ds/dt=0$，于是只用这两端的细胞，拟合一条过原点的直线 $u=ks$，斜率 $k$ 就是 $\gamma/\beta$ 的估计。两端各取 5 % 是 velocyto 与 scVelo 常用的设置。下面同时比较两种输入：原始计数，以及在 PCA 空间中对 30 个近邻取平均的一阶矩。
+
+```python
+from scipy.spatial import cKDTree
+
+def steady_slope(u, s, q=0.05):
+    low, high = np.quantile(s, [q, 1 - q])
+    keep = (s <= low) | (s >= high)
+    return np.sum(u[keep] * s[keep]) / np.sum(s[keep] ** 2)
+
+def sign_score(V):
+    scores = []
+    for g in np.where(is_pulse_v)[0]:
+        m = np.abs(V_true[:, g]) > 1.0
+        scores.append(np.mean(np.sign(V[m, g]) == np.sign(V_true[m, g])))
+    return np.median(scores)
+
+log_s = np.log1p(S_counts / S_counts.sum(1, keepdims=True) * np.median(S_counts.sum(1)))
+left, scale, _ = np.linalg.svd(log_s - log_s.mean(0), full_matrices=False)
+pcs_v = left[:, :15] * scale[:15]
+_, knn = cKDTree(pcs_v).query(pcs_v, k=30)
+
+def fit_velocity(u, s):
+    k = np.array([steady_slope(u[:, g], s[:, g]) for g in range(n_genes)])
+    return u - k * s, k
+
+u_raw, s_raw = U_counts / capture_scale, S_counts / capture_scale
+u_knn, s_knn = u_raw[knn].mean(1), s_raw[knn].mean(1)
+for name, (u, s) in {"raw": (u_raw, s_raw), "knn moments": (u_knn, s_knn)}.items():
+    V_hat, k = fit_velocity(u, s)
+    ratio = (k / (gamma_v / beta_v))[is_pulse_v]
+    print(name, "| slope/truth:", round(np.median(ratio), 3),
+          "| sign agreement:", round(sign_score(V_hat), 3),
+          "| stationary |v|:", round(np.abs(V_hat[:, ~is_pulse_v]).mean(), 3))
+```
+
+| 输入 | 斜率估计 / 真值（中位数） | 速度符号一致率 | 稳态基因的平均 $\lvert v\rvert$ |
+|---|---|---|---|
+| 原始计数 | 0.847 | 0.969 | 1.391 |
+| 近邻一阶矩 | 0.993 | 1.000 | 0.252 |
+
+: 手写稳态估计在转录脉冲模拟上的表现 {#tbl-steady-hand}
+
+原始计数把斜率低估了约 15 %。原因是 $s$ 既用来挑选细胞，又带有测量误差：偶然测高的细胞更容易进入最高的 5 %，其 $u$ 却没有相应升高，直线因此被压低。近邻平均同时压低了两个方向的噪声，斜率恢复到 0.993，稳态基因的虚假速度也降到原来的五分之一以下。这说明 `moments()` 不是可有可无的美化步骤，而是估计的一部分；它的前提是近邻确实处于相同状态。
+
+### 稳态模型何时出错：转录增强
+
+稳态模型并不要求每个基因都达到完整稳态。只要 $s$ 的峰值被采到，峰值处必有 $ds/dt=0$，最高的 5 % 就落在正确的直线附近。真正的威胁是动力学参数中途改变。小鼠与人的红系成熟过程就有这样的例子：一组基因在分化后期转录速率骤升，使速度箭头指向错误的方向（Barile et al., 2021）。
+
+下面模拟一个始终在上升的基因：$t<6$ 时 $\alpha=2$，$t\ge6$ 时升为 20，$\beta=1$、$\gamma=0.5$ 不变。真实速度全程为正。
+
+```python
+def boost_path(times, a1=2.0, a2=20.0, t_boost=6.0, beta=1.0, gamma=0.5):
+    def rhs(rate):
+        return lambda t, y: [rate - beta * y[0], beta * y[0] - gamma * y[1]]
+    first = solve_ivp(rhs(a1), (0, t_boost), [0.0, 0.0],
+                      dense_output=True, rtol=1e-9, atol=1e-10)
+    second = solve_ivp(rhs(a2), (t_boost, 12), first.y[:, -1],
+                       dense_output=True, rtol=1e-9, atol=1e-10)
+    return np.where(times < t_boost, first.sol(np.minimum(times, t_boost)),
+                    second.sol(np.maximum(times, t_boost)))
+
+for t_last in (7.0, 8.0, 10.0, 12.0):
+    t_obs = np.linspace(0, t_last, 601)
+    u_b, s_b = boost_path(t_obs)
+    k_b = steady_slope(u_b, s_b)
+    early = (t_obs > 0.1) & (t_obs < 6)
+    print("sampled until", t_last, "| slope:", round(k_b, 3),
+          "| early cells called falling:", round(np.mean((u_b - k_b * s_b)[early] < 0), 3))
+```
+
+| 采样截止时间 | 估计斜率（真值 0.5） | 增强前细胞被判为"下降"的比例 |
+|---|---|---|
+| 7 | 1.526 | 78.7 % |
+| 8 | 1.027 | 65.6 % |
+| 10 | 0.658 | 34.3 % |
+| 12 | 0.555 | 1.4 % |
+
+: 转录增强基因的稳态估计随采样范围的变化 {#tbl-velocity-boost}
+
+若取样止于增强后不久，最高的 5 % 由 $u$ 已猛增、$s$ 尚未跟上的细胞组成，直线被抬高到真值的 3 倍，增强之前的多数细胞落到线下，被判为表达下降（@fig-velocity-boost）。数据没有噪声，ODE 也完全正确，错误只来自"整个过程共用一组速率"这一假设。识别它的办法是看相图：正常的诱导—抑制是一个回环，转录增强则表现为一条先平缓、后陡然上翘的曲线。
+
+![转录增强造成的方向反转。左：相图，颜色为真实时间，灰色虚线为真实零变化线，橙色线为稳态模型估计的直线。右：真实速度全程为正，估计速度在增强前多为负。采样截止于 t = 7。](images/fig-velocity-boost.png){#fig-velocity-boost width=95%}
 
 ## scVelo 原理与实操：每一步生成了什么
 
@@ -579,7 +1161,7 @@ assert adata_real.layers["spliced"].shape == adata_real.layers["unspliced"].shap
 
 ### 从模拟构建 AnnData 并计算邻域矩
 
-以下可选代码接在 ODE 模拟之后运行。它只把两层观测计数送入模型，不传入真实时间、参数、速度或稳态标签。`X` 用已剪接计数初始化；真实研究中若合并已有对象，应先核验基因名和细胞条形码，而不是按矩阵位置强行拼接。
+以下代码接在 ODE 模拟之后运行。它只把两层观测计数送入模型，不传入真实时间、参数、速度或稳态标签。`X` 用已剪接计数初始化；真实研究中若合并已有对象，应先核验基因名和细胞条形码，而不是按矩阵位置强行拼接。
 
 ```python
 import anndata as ad
@@ -591,15 +1173,14 @@ velocity_sim.layers["spliced"] = S_counts.astype(np.float32)
 velocity_sim.layers["unspliced"] = U_counts.astype(np.float32)
 velocity_sim.obs_names = [f"vcell{i}" for i in range(n_cells)]
 velocity_sim.var_names = [f"vg{g}" for g in range(n_genes)]
-scv.pp.filter_and_normalize(velocity_sim, min_shared_counts=10,
-                            n_top_genes=None)
+scv.pp.filter_and_normalize(velocity_sim, min_shared_counts=10)
 sc.tl.pca(velocity_sim, n_comps=15, random_state=2026)
 sc.pp.neighbors(velocity_sim, n_neighbors=30, n_pcs=15, random_state=2026)
 scv.pp.moments(velocity_sim, n_pcs=15, n_neighbors=30)
 sc.tl.umap(velocity_sim, random_state=2026)
 ```
 
-过滤与标准化处理两层计数的尺度，`X` 用于表达结构的降维；常规流程只对 `X` 做对数变换，不把两层动力学输入也直接改成对数。`n_top_genes=None` 用于这份只有 60 个基因的教学模拟，不是大规模真实数据的默认建议。预处理含义见 [scVelo 基础流程](https://scvelo.readthedocs.io/en/stable/VelocityBasics.html)。
+过滤与标准化处理两层计数的尺度，`X` 用于表达结构的降维；常规流程只对 `X` 做对数变换，不把两层动力学输入也直接改成对数。这份教学模拟只有 60 个基因，因此不筛选高变基因；大规模真实数据通常需要先筛选。预处理含义见 [scVelo 基础流程](https://scvelo.readthedocs.io/en/stable/VelocityBasics.html)。
 
 `moments()` 用近邻图做局部加权平均。若 $w_{ij}$ 为归一化邻域权重，可用 $M^u_{ig}\approx\sum_j w_{ij}u_{jg}$、$M^s_{ig}\approx\sum_j w_{ij}s_{jg}$ 理解 `layers["Mu"]` 和 `layers["Ms"]`。二阶矩提供局部乘积的统计信息，不等同于直接对每基因求总体方差。[官方矩计算说明](https://scvelo.readthedocs.io/en/stable/scvelo.pp.moments.html)给出了邻域与输出接口。
 
@@ -608,7 +1189,8 @@ sc.tl.umap(velocity_sim, random_state=2026)
 ### 拟合参数、计算速度，并检查单基因支持
 
 ```python
-scv.tl.recover_dynamics(velocity_sim, var_names="all", n_jobs=1)
+scv.tl.recover_dynamics(velocity_sim, var_names="all", n_jobs=1,
+                        show_progress_bar=False)
 scv.tl.velocity(velocity_sim, mode="dynamical")
 print(velocity_sim.var[["fit_alpha", "fit_beta", "fit_gamma",
                          "fit_likelihood"]].head())
@@ -632,7 +1214,7 @@ $$
 正值表示朝向邻居的位移与预测速度相容。`velocity_graph()` 保存方向相似性图，后续步骤再将其转换为转移权重并投影到嵌入空间；该图不是原始计数的相关矩阵，其值也不能直接解释为经实验校准的命运概率。实现中的变换与邻域控制见[官方转移图说明](https://scvelo.readthedocs.io/en/stable/scvelo.tl.velocity_graph.html)。
 
 ```python
-scv.tl.velocity_graph(velocity_sim, n_jobs=1)
+scv.tl.velocity_graph(velocity_sim, n_jobs=1, show_progress_bar=False)
 scv.tl.latent_time(velocity_sim)
 
 # Attach truth only after fitting, for evaluation and plotting
@@ -675,7 +1257,98 @@ print("Genes with direction scores:", len(gene_sign_scores))
 
 这里仅比较速度符号，避免将模型归一化后的速度幅度与生成尺度直接混同。标准化本身也可能改变相对表达的动态，因此符号偏差不应全部归因于参数估计错误；基因过滤后还按名称重新对齐真相。报告分数时应同时保留过滤和拟合失败信息，因为只展示成功基因会高估总体恢复能力。该模拟符合所设的一次脉冲模型且只有一条进程，即使得到较好排序，也不能证明算法能够识别真实组织中的复杂分支、循环和状态依赖速率。
 
-{{Wiki:RNA_velocity}}
+### 实测结果：排序几乎完美，稳态基因却"速度最大"
+
+以下数值来自 scVelo 0.3.4。潜在时间与真实时间的 Spearman 相关为 0.999，有限值比例为 100 %。50 个动态基因的逐基因符号一致率中位数为 0.931；在同一预处理下改用 `mode="deterministic"` 与 `mode="stochastic"`，分别得到 0.902 与 0.952。动力学模型在这里并不是符号最准确的一种，呼应了前文"更灵活并不保证更准确"的判断。
+
+稳态对照的结果则出人意料：10 个真实速度为 0 的基因全部被列为 `velocity_genes`，平均速度幅度为 14.5，是动态基因（2.7）的 5 倍以上。噪声不足以解释这一点，因为前面的手写估计对同一批基因只给出很小的速度。两者的区别在于 scVelo 先按每个细胞的总计数做了标准化。下面用手写代码隔离这一步。
+
+```python
+def size_normalize(K):
+    total = K.sum(1, keepdims=True)
+    return K / total * np.median(total)
+
+inputs = {"counts": (U_counts, S_counts),
+          "size-normalized": (size_normalize(U_counts), size_normalize(S_counts))}
+for name, (u, s) in inputs.items():
+    V_hat, _ = fit_velocity(u[knn].mean(1), s[knn].mean(1))
+    print(name, "| dynamic |v|:", round(np.abs(V_hat[:, is_pulse_v]).mean(), 2),
+          "| stationary |v|:", round(np.abs(V_hat[:, ~is_pulse_v]).mean(), 2),
+          "| sign agreement:", round(sign_score(V_hat), 3))
+```
+
+| 输入（均为计数尺度） | 动态基因的平均 $\lvert v\rvert$ | 稳态基因的平均 $\lvert v\rvert$ | 动态基因符号一致率 |
+|---|---|---|---|
+| 原始计数 | 10.80 | 1.26 | 1.000 |
+| 按细胞总量标准化 | 6.01 | 21.25 | 0.923 |
+
+: 总量标准化对速度估计的影响 {#tbl-velocity-normalization}
+
+标准化是唯一的改动，稳态基因的速度却从 1.26 升到 21.25。这个模拟中，细胞的已剪接 RNA 总量随进程先升后降，平均值在约 1,100 与 3,300 之间变化。表达恒定的基因除以这样的分母后，相对丰度便大幅涨落，而未剪接层的分母变化又与已剪接层不同步，模型只能把它解释为动态。这与 Monocle 3 模拟中 139 个多余的假阳性是**同一个组成效应**。
+
+该模拟有 50/60 的基因同步变化，比真实组织极端。但在总 RNA 量剧烈改变的过程中，例如 T 细胞激活、红系成熟或卵裂，应检查 `n_counts` 沿轨迹的变化，并在不按总量标准化的条件下复核关键基因。
+
+### 亲手计算一次转移概率
+
+取一个细胞，其速度向量为 $\boldsymbol v=(2,1)$，三个邻居的位移分别为 $(1,0.5)$、$(0.5,-1)$ 和 $(-1,-0.5)$。三者与速度的余弦依次为 1、0、−1，即同向、垂直与反向。再用核函数把余弦转换为转移概率：$P_{ij}\propto\exp(c_{ij}/\sigma)$。取 $\sigma=0.5$ 时，指数项为 $e^{2}$、$e^{0}$、$e^{-2}$，归一化后得到 0.867、0.117 和 0.016。$\sigma$ 越小，转移越集中于方向最匹配的邻居。
+
+把同样的计算用于全部 400 个细胞，就得到一个马尔可夫转移矩阵。因为真实时间已知，可以直接检验：按该矩阵走一步，期望时间是否增加？
+
+```python
+def transition_matrix(V, X, sigma=0.1):
+    P = np.zeros((len(X), len(X)))
+    for i in range(len(X)):
+        j = knn[i, 1:]
+        step = X[j] - X[i]
+        # Cells sharing the same neighbors have zero displacement after smoothing
+        norm = np.linalg.norm(step, axis=1) * np.linalg.norm(V[i]) + 1e-12
+        cosine = step @ V[i] / norm
+        weight = np.exp(cosine / sigma)
+        P[i, j] = weight / weight.sum()
+    return P
+
+V_hand, _ = fit_velocity(u_knn, s_knn)
+for name, P in {"velocity": transition_matrix(V_hand, s_knn),
+                "reversed velocity": transition_matrix(-V_hand, s_knn)}.items():
+    print(name, "| cells moving forward:", np.mean(P @ true_time_v > true_time_v))
+print("uniform neighbors | cells moving forward:",
+      np.mean(true_time_v[knn[:, 1:]].mean(1) > true_time_v))
+```
+
+速度加权后，97.5 % 的细胞期望时间向前；对邻居一视同仁时为 48.5 %，等于没有方向；把速度取反则只有 2.5 %。邻居集合在三种情形下完全相同，方向信息全部来自 $\boldsymbol v$。反过来也说明，如果速度的符号整体出错，流线会同样平滑、同样"可信"，只是方向相反。
+
+## 从速度到命运：CellRank 的吸收概率
+
+转移矩阵描述的是一步，研究者通常关心终点：一个祖细胞最终成为 A 或 B 的概率各是多少？CellRank 把终末状态设为吸收态，用马尔可夫链理论直接求解（Lange et al., 2022）。将非吸收状态之间的转移记为 $Q$，进入吸收态的转移记为 $R$，吸收概率矩阵为
+
+$$
+F=(I-Q)^{-1}R.
+$$
+
+下面的六状态系统中，`mid` 每步有 0.3 的概率走向 A 支，0.1 的概率走向 B 支。
+
+```python
+# States: root, mid, pre_A, pre_B (transient); A, B (absorbing)
+T = np.array([[0.5, 0.5, 0.0, 0.0, 0.0, 0.0],
+              [0.1, 0.5, 0.3, 0.1, 0.0, 0.0],
+              [0.0, 0.1, 0.5, 0.0, 0.4, 0.0],
+              [0.0, 0.1, 0.0, 0.5, 0.0, 0.4],
+              [0.0, 0.0, 0.0, 0.0, 1.0, 0.0],
+              [0.0, 0.0, 0.0, 0.0, 0.0, 1.0]])
+Q, R = T[:4, :4], T[:4, 4:]
+print(np.linalg.solve(np.eye(4) - Q, R).round(3))
+```
+
+| 起始状态 | 最终成为 A | 最终成为 B |
+|---|---|---|
+| root | 0.75 | 0.25 |
+| mid | 0.75 | 0.25 |
+| pre_A | 0.95 | 0.05 |
+| pre_B | 0.15 | 0.85 |
+
+: 六状态马尔可夫链的吸收概率 {#tbl-fate-prob}
+
+`root` 与 `mid` 的命运概率相同，因为 `root` 只能经过 `mid`；0.75 与 0.25 正是 0.3 与 0.1 的比例。`pre_B` 仍有 0.15 的概率成为 A，来自返回 `mid` 后的重新选择。这些数值完全由转移矩阵决定：终末状态设错，或速度方向有偏，线性方程照样有解，给出的概率却没有生物学意义。CellRank 因此允许把速度核与表达相似性核加权组合，以降低对单一信息来源的依赖。
 
 ## 方法的局限与结果判读
 
@@ -699,7 +1372,7 @@ print("Genes with direction scores:", len(gene_sign_scores))
 
 # 方法总结与衔接说明
 
-本专题说明了如何从静态快照提出关于连续状态与变化方向的假设：Monocle 3 用主图及指定根定义相对距离，RNA Velocity 用剪接动力学估计局部表达变化。PBMC 示例展示对象与流程，分叉模拟和转录脉冲模拟分别用于核验拓扑、排序及速度的含义。真实研究应结合专题 7.1 的批次诊断与注释，检查技术因素是否扭曲邻域，同时避免整合抹去所研究的连续变化；已有整合图谱也不能替代 RNA Velocity 所需的两层原始计数。下一专题（7.3）将进一步追问：驱动这些分化与状态转变的，是哪些细胞间信号与转录因子调控网络？
+本专题说明了如何从静态快照提出关于连续状态与变化方向的假设：Monocle 3 用主图及指定根定义相对距离，Slingshot 用最小生成树与主曲线分开处理连接和位置，WaddingtonOT 借助真实时间点与增殖率推断祖先关系，RNA Velocity 用剪接动力学估计局部表达变化，CellRank 再把局部方向汇总为命运概率。模拟反复暴露出同一类问题：算法总会给出一条轨迹或一片箭头，而分区检验、总量标准化、双重使用数据和速率恒定假设都可能让它偏离真相。真实研究应结合专题 7.1 的批次诊断与注释，检查技术因素是否扭曲邻域，同时避免整合抹去所研究的连续变化；已有整合图谱也不能替代 RNA Velocity 所需的两层原始计数。下一专题（7.3）将进一步追问：驱动这些分化与状态转变的，是哪些细胞间信号与转录因子调控网络？
 
 ---
 
@@ -741,6 +1414,24 @@ print("Genes with direction scores:", len(gene_sign_scores))
 
 18. 为什么潜在时间不能直接当作小时数？模拟评价时，为什么除了时间秩相关，还要检查有限值比例、逐基因方向与稳态对照？
 
+19. 在 @tbl-monocle-sim-fit 的第一行中，两条路径的 Spearman 相关都超过 0.93，为什么仍不能认为轨迹恢复成功？应依次检查和调整哪两项设置？
+
+20. 用 Prim 算法从 S 出发，写出 S、M、A1、A2、B1 五个中心的最小生成树。如果 A1–B1 的距离由 3.50 缩短到 2.60，谱系结构会怎样变化？这说明 Slingshot 的哪一步最需要稳定性检查？
+
+21. 主曲线迭代中的"投影"和"平滑"各更新什么？均方根距离停在 0.119 说明了什么？为什么它不适合细胞周期这样的环形过程？
+
+22. 在没有任何轨迹的同质细胞中，为什么"先用 PC1 排序，再用同一数据检验"会得到 74 个显著基因？计数拆分为何能解决这一问题，又在什么条件下失效？
+
+23. 最优传输示例中，B 祖细胞为什么会有 50 % 的质量被送往 A？这对解释细胞比例变化有何提示？
+
+24. 为什么只要采到 $s$ 的峰值，稳态模型的斜率就基本正确？转录增强基因为什么会让上升的细胞被判为下降？在相图上如何识别？
+
+25. 分叉模拟中多出的 139 个假阳性基因，与 scVelo 结果中速度异常大的 10 个稳态基因，共同原因是什么？真实数据中应检查什么？
+
+26. 在六状态马尔可夫链中，为什么 `root` 与 `mid` 的命运概率相同？`pre_B` 为什么仍有 0.15 的概率成为 A？如果速度方向整体反转，吸收概率能否提示错误？
+
+27. 在手写主图中，某节点分到 10 个细胞，细胞中心的纵坐标为 1.0，两个邻居为 0.4 与 0.6，$\gamma=0.5$，求节点的新位置。A 支末端的细胞到根的直线距离只有 3.1，沿图距离为什么是 8.6？节点数增至 60 时出现 7 个分叉点，应如何判断真伪？
+
 <details>
 <summary><strong>参考答案 (Reference Answers)</strong></summary>
 
@@ -779,5 +1470,23 @@ print("Genes with direction scores:", len(gene_sign_scores))
 17. *比较细胞的多基因速度向量与指向候选邻居的表达位移向量，计算方向相似性，再经转移权重与嵌入投影生成可视化。流线受邻域、归一化和 UMAP 几何影响，既没有自动标定物理时间，也不是对实际细胞移动或命运结局的直接测量。*
 
 18. *共同重缩放时间和速率可保留相同相轨迹，缺少外部时钟时绝对时间通常不可识别；基因时间还需对齐成共享进程。秩相关只检查整体排序，有限值比例揭示失败覆盖，逐基因方向检查具体动态支持，稳态对照检查无动态情形的误导性输出。各指标均需结合标准化与模型假设解释，不能仅凭单一分数认定方法可靠。*
+
+19. *相关系数只统计可达的细胞，而此设置下只有 73.8 % 的细胞有伪时间，连续的 Y 形被切成两个不相连的部分。应先看方差解释率，把主成分数降到有效维度附近；再依据过渡细胞的证据判断能否跨分区学图。模拟已知连续，所以可以设置 use_partition = FALSE，真实数据需要独立证据。*
+
+20. *依次加入 S–M（2.00）、M–A1（2.50）、A1–A2（2.50）和 M–B1（2.83），M 为分叉点。若 A1–B1 缩短到 2.60，它短于 M–B1，B1 会改接到 A1 上，分叉点由 M 变为 A1。因此最需要检查的是聚类与中心间的连接，可改变聚类数、重抽样细胞，看最小生成树是否稳定。*
+
+21. *投影把每个细胞对应到当前曲线上最近的点，更新其弧长位置；平滑以弧长为自变量回归各坐标，更新曲线形状。0.119 与模拟噪声的标准差 0.12 一致，说明残余距离只剩噪声。主曲线假设有起点和终点，环形过程没有端点，首尾相接的细胞会被强行分到两端。*
+
+22. *PC1 由偶然偏离较大的基因加权而成，这些基因与 PC1 的相关是构造出来的，P 值不再服从零假设分布。计数拆分用一份计数排序、另一份检验；泊松计数经二项拆分后两份相互独立，检验恢复校准。计数过度离散时两份仍相关，独立性失效，需要按离散度调整的拆分方法或独立供体验证。*
+
+23. *第 1 天 B 占 50 %，第 2 天只占 25 %。若不允许增殖差异，质量守恒迫使多出的 B 质量转移到 A。加入 A 为 B 的 3 倍的增殖率后，98.5 % 的 B 祖细胞仍产生 B。因此细胞比例变化可能来自增殖、凋亡或命运转变，需要生长率或谱系示踪等信息加以区分。*
+
+24. *$s$ 达到峰值时 $ds/dt=0$，最高分位的细胞正好落在 $u=(\gamma/\beta)s$ 上。转录增强后，$u$ 骤升而 $s$ 滞后，最高 5 % 的细胞远离该直线，斜率被抬高，增强前的细胞便落到线下，被判为下降。相图上表现为先平缓、后陡然上翘的曲线，而不是诱导—抑制的回环。*
+
+25. *共同原因是组成效应：大量基因同步变化使细胞总 RNA 量改变，按总量标准化后，绝对量恒定的基因也出现虚假趋势。应检查总 UMI 数沿轨迹的变化，用稳定基因计算标准化因子，或在不按总量标准化的条件下复核关键基因，并设置效应量门槛。*
+
+26. *root 只能经过 mid 才能到达终点，所以两者概率相同，等于 0.3 与 0.1 之比，即 0.75 与 0.25。pre_B 可以返回 mid 后重新选择，因此仍有 0.15 的概率成为 A。不能：只要转移矩阵有效，线性方程总有解，方向错误不会在数值上报警，必须依靠终末状态的外部证据与谱系验证。*
+
+27. *新位置为 $(5\times1.0+2\times0.4+2\times0.6)/9=0.78$。A 支绕回起点上方，直线穿过了没有细胞的空白区域，沿图距离则必须经过主干、分叉点和整条 A 支。应改变节点数与最短分支长度，看分支是否稳定；本例在 8 与 15 个节点时只有 1 个分叉点，多出的分支来自节点追随噪声，再结合标志基因等独立证据判断。*
 
 </details>

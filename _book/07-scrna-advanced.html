@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-11-16">
+<meta name="dcterms.date" content="2026-12-08">
 
 <title>35&nbsp; 单细胞转录组进阶：多样本统计、动态推断、细胞通讯与多组学 – Introduction to Applied High-throughput Biological Data Analysis</title>
 <style>
@@ -679,7 +679,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">November 16, 2026</p>
+      <p class="date">December 8, 2026</p>
     </div>
   </div>
   
@@ -742,7 +742,7 @@ window.Quarto = {
 </section>
 <section id="专题-7.2拟时序分析与-rna-velocity" class="level2" data-number="38.2">
 <h2 data-number="38.2" class="anchored" data-anchor-id="专题-7.2拟时序分析与-rna-velocity"><span class="header-section-number">38.2</span> 专题 7.2：拟时序分析与 RNA Velocity</h2>
-<p>细胞分化是一个连续的动态过程，但 scRNA-seq 对每个细胞只产生一次”快照”。拟时序分析（Trajectory Inference, TI）通过假设转录组相似的细胞处于相近的分化状态，利用细胞间的转录组距离重建分化路径，给每个细胞赋予一个”伪时间”（Pseudotime）坐标。这一思路的核心在于：细胞在分化过程中的转录变化是渐进的，即使我们无法追踪单个细胞随时间的变化，大量细胞的横断面数据依然包含了足够的轨迹信息。RNA Velocity 从另一个角度补充了这一方法：通过比较 pre-mRNA（未剪接，spliced）与成熟 mRNA（已剪接，unspliced）的丰度比值，推断每个基因的转录速率方向，从而为拟时序轨迹赋予真实的时间方向性。</p>
+<p>细胞分化是一个连续的动态过程，但 scRNA-seq 对每个细胞只产生一次”快照”。拟时序分析（Trajectory Inference, TI）通过假设转录组相似的细胞处于相近的分化状态，利用细胞间的转录组距离重建分化路径，给每个细胞赋予一个”伪时间”（Pseudotime）坐标。这一思路的核心在于：细胞在分化过程中的转录变化是渐进的，即使我们无法追踪单个细胞随时间的变化，大量细胞的横断面数据依然包含了足够的轨迹信息。RNA Velocity 从另一个角度补充了这一方法：通过比较 pre-mRNA（未剪接，unspliced）与成熟 mRNA（已剪接，spliced）的相对丰度，推断每个基因的转录速率方向，从而为拟时序轨迹提供方向性证据。</p>
 <div id="fig-cell-potency" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-cell-potency-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -756,14 +756,18 @@ window.Quarto = {
 <p><strong>核心概念</strong>：</p>
 <ul>
 <li>拟时序方法演进：DDRTree（Monocle 2）→ 学习图（Learned Graph, Monocle 3）→ 主曲线（Slingshot）→ 最优传输（WaddingtonOT）</li>
-<li>Monocle 3 的学习图策略：UMAP 空间中的最小生成树；<code>choose_graph_segments()</code> 手动指定根节点；<code>graph_test()</code> 拟时序差异检验</li>
-<li>Slingshot 的主曲线拟合：多谱系支持；与现有 UMAP 嵌入的兼容性</li>
+<li>Monocle 3 的学习图策略：UMAP 空间中的主图；分区与连通性；<code>order_cells()</code> 指定根；<code>graph_test()</code> 图自相关检验（Moran’s I）</li>
+<li>Slingshot 的两步策略：聚类中心的最小生成树确定连接，“投影—平滑”迭代的主曲线给出位置</li>
+<li>沿伪时间的基因检验：负二项广义加性模型比较谱系；组成效应；双重使用数据与计数拆分</li>
+<li>WaddingtonOT 的最优传输：Sinkhorn 迭代；增殖率如何影响祖先关系的推断</li>
 <li>RNA Velocity 的 ODE 模型：<span class="math inline">\(\frac{du}{dt} = \alpha - \beta u\)</span>；<span class="math inline">\(\frac{ds}{dt} = \beta u - \gamma s\)</span>；<span class="math inline">\(u\)</span>（未剪接）稳态假设</li>
 <li>scVelo 的概率扩展：动力学模式（Dynamical model）vs 稳态模式（Steady-state model）；基因级别的动力学参数估计</li>
+<li>稳态模型的失效情形：转录增强导致的方向反转；总量标准化引入的虚假速度</li>
+<li>从速度到命运：方向余弦、马尔可夫转移矩阵与 CellRank 的吸收概率</li>
 <li>轨迹可视化：速率流场（velocity stream）叠加 UMAP 的方向箭头；<code>scv.pl.velocity_embedding_stream()</code></li>
 <li>拟时序分析的局限：对高度异质性数据和多谱系分化的敏感性；树形假设对环形轨迹的不适用</li>
 </ul>
-<p><strong>实践内容</strong>：PBMC 3k 数据 Monocle 3 拟时序分析（以单核细胞分化轨迹为例）；<code>graph_test()</code> 识别拟时序差异基因；scVelo Dynamical model 计算 RNA Velocity；速率流场可视化；对比 Monocle 3 与 scVelo 方向推断的一致性。</p>
+<p><strong>实践内容</strong>：在 PBMC 3k 单核细胞上演示 Monocle 3 流程与结果边界；用已知真相的分叉模拟比较 Monocle 3 与 Slingshot，手写主图学习、最小生成树、主曲线、Moran’s I 与最优传输；用转录脉冲模拟手写稳态斜率估计与转移矩阵，并与 scVelo 动力学模型对照；用同质细胞的零假设实验量化双重使用数据的假阳性。</p>
 <hr>
 </section>
 </section>
@@ -780,13 +784,15 @@ window.Quarto = {
 <li>细胞通讯推断逻辑：若细胞类型 A 高表达配体、B 高表达对应受体，则推断 A→B 存在潜在通讯</li>
 <li>配体-受体数据库：CellChat 的 CellChatDB（含复合体受体）；CellPhoneDB 数据库（含亚单位拆分）</li>
 <li>CellChat 通讯概率计算：质量作用定律（mass action law）；多亚单位受体复合体的几何均值处理；<code>computeCommunProb()</code></li>
+<li>置换检验的含义：检验细胞类型特异性而非通讯是否存在；显著性随细胞数变化</li>
+<li>NicheNet 的下游响应思路：以接收细胞的靶基因变化反推起作用的配体</li>
 <li>通路抽象与可视化：信号通路（Signaling Pathway）层面的汇总；<code>netVisual_aggregate()</code> 弦图；中心性指标（信号发送者 vs 接收者）</li>
 <li>SCENIC 三步流程：GRNBoost2 共表达网络构建 → RcisTarget motif 富集过滤 → AUCell 调控子活性打分</li>
 <li>Regulon（调控子）的定义：一个转录因子及其经过 motif 验证的靶基因集合；AUCell 的基因集富集 AUC 打分</li>
 <li>GRNBoost2 vs GENIE3：梯度提升树 vs 随机森林的重要性评分；pySCENIC 在大规模数据上的效率优势</li>
 <li>两类分析的整合解读：通讯分析给出”细胞间信号输入”，GRN 给出”细胞内转录响应”，二者共同刻画调控因果链</li>
 </ul>
-<p><strong>实践内容</strong>：PBMC 3k 注释数据运行 CellChat，弦图可视化主要细胞类型间通讯强度并识别 MHC II 信号通路核心通讯对；演示 pySCENIC 完整流程（GRNBoost2 → RcisTarget → AUCell），热图可视化各细胞类型 Regulon 活性谱，识别 T 细胞亚群关键转录因子。</p>
+<p><strong>实践内容</strong>：用五对已知真相的配体-受体模拟，手写 CellChat 的四个步骤并与软件包逐项核对；在 PBMC 3k 上运行 CellChat，诊断 MHC-II 信号因 CD4 mRNA 漏检而指错接收者；用含级联与伴随变化的模拟网络，手写 motif 剪枝与 AUCell；以 Kang18 的外源 IFN-β 刺激对比配体-受体分析与下游基因集活性；给出 pySCENIC 命令行流程（示意）。</p>
 <hr>
 </section>
 <section id="专题-7.4单细胞多组学分析cite-seq-与-10x-multiome" class="level2" data-number="39.2">
